@@ -71,7 +71,7 @@ def make_cover_bg():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "cover_bg.png")
     W, H = 2480, 3508
     im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im)
-    dark, orange = (0x0F, 0x22, 0x40), (0x4A, 0x6A, 0x93)
+    dark, orange = (0x1F, 0x3A, 0x5F), (0x8F, 0xA9, 0xCB)
     d.rectangle([0, 0, W, 118], fill=dark); d.rectangle([0, 118, W, 132], fill=orange)
     d.rectangle([0, H - 170, W, H - 156], fill=orange); d.rectangle([0, H - 156, W, H], fill=dark)
     try:
@@ -172,15 +172,18 @@ class Builder:
         D.cell_margins(a, 0, 0, 0, 160); D.cell_margins(c, 140, 140, 200, 160)
         D.shade(c, D.HEX_PALE)
         q = a.paragraphs[0]; q.paragraph_format.space_after = Pt(0)
-        q.add_run().add_picture(path, width=Cm(img_w))
+        q.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        rr = q.add_run(); rr.add_picture(path, width=Cm(img_w)); D.outline_picture(rr)
+        from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT as VA
+        a.vertical_alignment = VA.CENTER; c.vertical_alignment = VA.CENTER
         q = c.paragraphs[0]
-        r = q.add_run("ADVERTISEMENT ANALYSIS"); r.bold = True; r.font.size = Pt(8.5); r.font.color.rgb = D.STEEL
+        r = q.add_run("ADVERTISEMENT ANALYSIS"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.STEEL
         q.paragraph_format.space_after = Pt(4)
         for lab, txt in rows:
             q = c.add_paragraph(); q.paragraph_format.space_after = Pt(1)
-            r = q.add_run(lab); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = D.DARK
+            r = q.add_run(lab); r.bold = True; r.font.size = Pt(10.5); r.font.color.rgb = D.DARK
             q = c.add_paragraph(); q.paragraph_format.space_after = Pt(5); q.paragraph_format.line_spacing = 1.1
-            D.rich(q, txt, REFS, size=10)
+            D.rich(q, txt, REFS, size=10.5)
         D.cant_split(t.rows[0])
         D.fix_widths(t, [img_w + 0.3, 16.4 - img_w - 0.3])
         source(doc, src)
@@ -195,8 +198,8 @@ class Builder:
         t = doc.add_table(rows=2, cols=2)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
-        fills = {"Strengths": ("005147", "E6F0EE"), "Weaknesses": ("BA2B2B", "F8E6E6"),
-                 "Opportunities": ("1F3A5F", "EEF2F8"), "Threats": ("4D4D4D", "F1F1F1")}
+        fills = {"Strengths": ("1F3A5F", "E8EFF8"), "Weaknesses": ("4F72A0", "F4F7FB"),
+                 "Opportunities": ("4F72A0", "F4F7FB"), "Threats": ("1F3A5F", "E8EFF8")}
         for idx, key in enumerate(["Strengths", "Weaknesses", "Opportunities", "Threats"]):
             c = t.rows[idx // 2].cells[idx % 2]
             c.width = Cm(8.2)
@@ -236,8 +239,8 @@ class Builder:
             a, b = t.rows[i].cells
             D.shade(a, D.HEX_INK); D.shade(b, D.HEX_PALE)
             D.cell_margins(a, 70, 70, 110, 110); D.cell_margins(b, 70, 70, 110, 110)
-            D.cell_text(a, lab, bold=True, size=7.5, color=RGBColor(255, 255, 255))
-            D.cell_text(b, txt, size=9)
+            D.cell_text(a, lab, bold=True, size=9, color=RGBColor(255, 255, 255))
+            D.cell_text(b, txt, size=10)
             for c in (a, b):
                 c.paragraphs[0].paragraph_format.keep_with_next = True
             D.cant_split(t.rows[i])
@@ -338,7 +341,7 @@ class Builder:
                 ("SUBMITTED TO", "Prof. Shantanu Prasad", "Faculty, Marketing Management", "Goa Institute of Management"))):
             D.cell_margins(c, 70, 70, 100, 100)
             q = c.paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.CENTER; q.paragraph_format.space_after = Pt(3)
-            r = q.add_run(lab); r.bold = True; r.font.size = Pt(7.5); r.font.color.rgb = D.STEEL
+            r = q.add_run(lab); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.STEEL
             for txt, sz, bold in ((name, 12, True), (l2, 9, False), (l3, 9, False)):
                 q = c.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.CENTER; q.paragraph_format.space_after = Pt(1)
                 r = q.add_run(txt); r.bold = bold; r.font.size = Pt(sz); r.font.color.rgb = D.DARK if bold else D.INK
@@ -379,7 +382,7 @@ class Builder:
             r = q.add_run(big); r.bold = True; r.font.size = Pt(17); r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
             q = c.add_paragraph()
             plain = re.sub(r"\[\[([^\]]+)\]\]", lambda m: "(" + "; ".join(REFS[k.strip()][0] for k in m.group(1).split(";")) + ")", small)
-            r = q.add_run(plain); r.font.size = Pt(7.5); r.font.color.rgb = RGBColor(0xC9, 0xD6, 0xE8)
+            r = q.add_run(plain); r.font.size = Pt(9); r.font.color.rgb = RGBColor(0xC9, 0xD6, 0xE8)
         D.fix_widths(t, [4.1] * 4)
         D.para(doc, "", after=4)
         for t_ in A.EXEC_SUMMARY:
@@ -428,6 +431,7 @@ class Builder:
             for el in tmp:
                 ph._p.addprevious(el)
         doc.save(path)
+        D.normalize_fonts(path)
 
     def toc_lines(self, doc):
         for text, anchor, level in self.toc:

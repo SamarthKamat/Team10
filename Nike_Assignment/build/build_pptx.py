@@ -11,12 +11,12 @@ import viva_data as V
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "charts")
 PH = os.path.join(ROOT, "photos")
-INK = RGBColor(0x1A, 0x1A, 0x1A); ACC = RGBColor(0x1F, 0x3A, 0x5F); STEEL = RGBColor(0x4A, 0x6A, 0x93); GREY = RGBColor(0x6B, 0x6B, 0x6B)
-DARK = RGBColor(0x0F, 0x22, 0x40)
+INK = RGBColor(0x26, 0x26, 0x26); ACC = RGBColor(0x1F, 0x3A, 0x5F); STEEL = RGBColor(0x4F, 0x72, 0xA0); GREY = RGBColor(0x6B, 0x6B, 0x6B)
+DARK = RGBColor(0x1F, 0x3A, 0x5F)
 GREEN = RGBColor(0x00, 0x51, 0x47); RED = RGBColor(0xBA, 0x2B, 0x2B)
 LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "gim_logo.png")
 FOOT = "Nike \u00b7 Marketing Management \u00b7 Shraddha Revan Shete (B2026102) \u00b7 GIM PGDM-BDA 2026\u201327"
-PALE = RGBColor(0xEE, 0xF2, 0xF8); WHITE = RGBColor(255, 255, 255); BLUE = RGBColor(0x1F, 0x3A, 0x5F)
+PALE = RGBColor(0xE8, 0xEF, 0xF8); WHITE = RGBColor(255, 255, 255); BLUE = RGBColor(0x1F, 0x3A, 0x5F)
 FONT = "Calibri"
 
 prs = Presentation()
@@ -29,7 +29,7 @@ def rect(s, x, y, w, h, fill, line=False, shadow=False):
     r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h)
     r.fill.solid(); r.fill.fore_color.rgb = fill
     if line:
-        r.line.color.rgb = RGBColor(0xD3, 0xDC, 0xE8); r.line.width = Pt(0.75)
+        r.line.color.rgb = RGBColor(0xC9, 0xD6, 0xE8); r.line.width = Pt(0.75)
     else:
         r.line.fill.background()
     if not shadow:
@@ -72,12 +72,12 @@ def slide(title, kicker, notes):
     N[0] += 1
     s = prs.slides.add_slide(BLANK)
     rect(s, 0, 0, prs.slide_width, Inches(0.16), DARK)
-    rect(s, 0, Inches(0.16), prs.slide_width, Inches(0.04), STEEL)
+    rect(s, 0, Inches(0.16), prs.slide_width, Inches(0.04), RGBColor(0x8F, 0xA9, 0xCB))
     rect(s, 0, Inches(0.2), Inches(0.12), prs.slide_height - Inches(0.2), ACC)
     s.shapes.add_picture(LOGO, Inches(12.45), Inches(0.32), height=Inches(0.55))
-    text(s, Inches(0.55), Inches(0.38), Inches(11), Inches(0.3), kicker.upper(), 10, True, STEEL)
+    text(s, Inches(0.55), Inches(0.36), Inches(11), Inches(0.3), kicker.upper(), 11, True, STEEL)
     text(s, Inches(0.55), Inches(0.62), Inches(11.7), Inches(0.75), title, 26, True, INK)
-    text(s, Inches(0.55), Inches(7.08), Inches(10), Inches(0.3), FOOT, 8, False, GREY)
+    text(s, Inches(0.55), Inches(7.05), Inches(10), Inches(0.3), FOOT, 9, False, GREY)
     text(s, Inches(12.0), Inches(7.08), Inches(0.8), Inches(0.3), str(N[0]), 9, True, GREY, PP_ALIGN.RIGHT)
     s.notes_slide.notes_text_frame.text = notes
     return s
@@ -115,7 +115,7 @@ def poster(s, fname, x, y, h, cap):
     if not os.path.exists(p):
         return None
     pic = s.shapes.add_picture(p, x, y, height=h)
-    pic.line.color.rgb = RGBColor(0xC9, 0xD3, 0xE0); pic.line.width = Pt(0.75)
+    pic.line.color.rgb = RGBColor(0xC9, 0xD6, 0xE8); pic.line.width = Pt(0.75)
     text(s, x - Inches(0.4), y + h + Inches(0.05), pic.width + Inches(0.8), Inches(0.5), cap, 9, False, GREY, PP_ALIGN.CENTER)
     return pic
 
@@ -237,11 +237,15 @@ quad = [("Demographic", "18-40; men + fast-growing women; ISEC A1-B; students, p
         ("Psychographic", "Performance chasers, fitness balancers, social runners, style-led aspirers, cautious beginners"),
         ("Behavioural", "Usage rate; loyalty (Nike-loyal vs switchers); race-season occasions; benefits sought; user status")]
 for i, (h, d) in enumerate(quad):
-    x = Inches(0.6 + (i % 2) * 6.2); y = Inches(1.7 + (i // 2) * 2.55)
-    card(s, x, y, Inches(5.95), Inches(2.3))
-    rect(s, x, y, Inches(0.12), Inches(2.3), ACC)
-    text(s, x + Inches(0.35), y + Inches(0.15), Inches(5.4), Inches(0.5), h, 20, True, INK)
-    text(s, x + Inches(0.35), y + Inches(0.75), Inches(5.4), Inches(1.5), d, 15, False, INK)
+    x = Inches(0.6 + (i % 2) * 4.25); y = Inches(1.65 + (i // 2) * 2.6)
+    card(s, x, y, Inches(4.05), Inches(2.4))
+    rect(s, x, y, Inches(0.1), Inches(2.4), ACC)
+    text(s, x + Inches(0.3), y + Inches(0.15), Inches(3.6), Inches(0.5), h, 18, True, ACC)
+    text(s, x + Inches(0.3), y + Inches(0.7), Inches(3.6), Inches(1.6), d, 14, False, INK)
+poster(s, "poster_just_do_it_1988.jpg", Inches(9.15), Inches(1.65), Inches(3.05), "'Just Do It' (1988): Walt Stack, 80 \u00b7 \u00a9 NIKE, Inc.")
+card(s, Inches(9.15), Inches(5.3), Inches(3.8), Inches(1.4))
+text(s, Inches(9.35), Inches(5.38), Inches(3.5), Inches(0.35), "Insight", 14, True, ACC)
+text(s, Inches(9.35), Inches(5.72), Inches(3.5), Inches(0.95), "Nike segments by mindset, not age: anyone who runs is an athlete.", 12, False, INK)
 
 # 9 Targeting
 s = slide("Targeting: attractiveness vs compatibility", "Targeting",
@@ -345,9 +349,9 @@ text(s, Inches(0.6), Inches(6.3), Inches(12), Inches(0.5), "Findings will be add
 # 18 SWOT
 s = slide("SWOT analysis", "SWOT",
           "Strengths are brand and innovation. Weaknesses are India sales and store reach. Opportunities are the running boom, tier-2 and women runners. Threats are ASICS, Decathlon, GST and counterfeits.")
-sw = [("STRENGTHS", GREEN, ["Strongest sports brand", "Running innovation leadership", "Global running momentum", "NRC app, After Dark Tour"]),
-      ("WEAKNESSES", RED, ["India sales behind adidas, Puma", "Reduced store network", "Thin range below Rs 4,000", "Little India running communication"]),
-      ("OPPORTUNITIES", ACC, ["Running boom: 69,000+ at TMM 2026", "Tier-2 and women runners", "Vegam Run wider rollout 2027", "Comfort / Vomero demand"]),
+sw = [("STRENGTHS", DARK, ["Strongest sports brand", "Running innovation leadership", "Global running momentum", "NRC app, After Dark Tour"]),
+      ("WEAKNESSES", STEEL, ["India sales behind adidas, Puma", "Reduced store network", "Thin range below Rs 4,000", "Little India running communication"]),
+      ("OPPORTUNITIES", STEEL, ["Running boom: 69,000+ at TMM 2026", "Tier-2 and women runners", "Vegam Run wider rollout 2027", "Comfort / Vomero demand"]),
       ("THREATS", DARK, ["ASICS aims for #1 premium by 2029", "Decathlon Kiprun value", "GST 18% above Rs 2,500", "Counterfeits, discounting"])]
 for i, (h, col, its) in enumerate(sw):
     x = Inches(0.6 + (i % 2) * 6.2); y = Inches(1.6 + (i // 2) * 2.65)

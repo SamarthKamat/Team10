@@ -31,6 +31,7 @@ def h2(doc, t):
 def save(doc, name, pdf=False):
     path = os.path.join(ROOT, name)
     doc.save(path)
+    D.normalize_fonts(path)
     if pdf:
         subprocess.run(["soffice", "--headless", "--convert-to", "pdf", "--outdir", ROOT, path],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

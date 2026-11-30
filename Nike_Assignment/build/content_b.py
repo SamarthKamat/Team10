@@ -103,6 +103,13 @@ S7 = [
 S8 = [
     ("h2", "8.1 Brand identity, name, logo and personality"),
     ("p", "The **name** Nike (goddess of victory) and the **Swoosh** (a wing and movement) both say \"winning\". The **slogan** \"Just Do It\" is now being reframed as \"Why Do It?\" for a generation that wants a reason, not an order [[nike_whydoit;marketingdive_wdi]]. The **brand personality** is exciting, confident and competitive."),
+    ("ad", "poster_just_do_it_1988.jpg", "Nike's first 'Just Do It' advertisement: Walt Stack, 80 (1988)",
+     "Source: Nike, Inc. / Wieden+Kennedy, 1988 [[complex_jdi]]; reproduced for academic analysis only.", [
+        ("Message", "An 80-year-old who runs 17 miles a day across the Golden Gate Bridge: being an athlete is about attitude, not age or talent."),
+        ("Target audience", "Everyone who exercises, not only elite athletes. It widened Nike's market beyond competitive runners."),
+        ("Course concept", "Brand identity and slogan: 'Just Do It' became one of the most durable brand platforms, celebrated again at its 30th anniversary in 2018 [[adweek_jdi]]."),
+        ("Relevance to India", "India's running boom includes many older and first-time runners. An Indian 'Walt Stack' story would carry the 'Why Do It?' message far better than cricket stars."),
+     ]),
     ("h2", "8.2 Brand equity"),
     ("p", "Using Keller's customer-based brand equity pyramid: **salience** is very high (almost everyone in urban India knows the Swoosh); **performance** associations are strong for elite shoes but weaker for value; **imagery** is aspirational; **judgements** split between \"best quality\" and \"overpriced\"; **feelings** are excitement and pride; **resonance** (loyalty, community) is strong only where Nike runs community programmes. In India, brand equity is ahead of commercial performance: Nike's image is bigger than its sales."),
     ("h2", "8.3 Campaigns and communication analysis"),
