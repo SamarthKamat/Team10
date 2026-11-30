@@ -93,7 +93,7 @@ S1 = [
         ["Premium daily", "Pegasus Premium", "Premium cushioning upgrade", "19,295", "[[nike_in_pegprem]]"],
         ["Race / super shoe", "Alphafly 4, Vaporfly, Swooshfly", "Racing", "Not verified for India", "Nike (2026e, 2026f)"],
     ], "Source: Nike India product pages and press reports, accessed November 2026. Prices change often and are indicative.", None),
-    ("photo", "nike_cover.jpg", "Nike Pegasus 42 (student's own photograph)"),
+    ("photo", "nike_product.jpg", "Nike Pegasus 42 road-running shoe", "Source: Author's own photograph."),
     ("h2", "1.4 Brand identity, purpose and personality"),
     ("p", "Nike's stated mission is \"to bring inspiration and innovation to every athlete in the world\", with the line \"if you have a body, you are an athlete\" [[nike_about]]. The brand identity rests on three assets: the **Swoosh**, the **\"Just Do It\"** line (revived for a new generation as **\"Why Do It?\"** in September 2025 [[nike_whydoit]]) and its **athletes**. Using Aaker's brand-personality dimensions, Nike scores highest on **excitement** (daring, spirited) and **competence** (winning, reliable), with a strong edge of **ruggedness**."),
     ("h2", "1.5 Target consumers and geographic presence"),

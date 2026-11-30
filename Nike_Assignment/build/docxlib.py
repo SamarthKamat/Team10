@@ -1,4 +1,5 @@
 """Shared python-docx helpers: styles, hyperlinks, bookmarks, tables, boxes, page numbers."""
+import os
 import re
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -8,13 +9,14 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, Cm, RGBColor, Inches
 
-INK = RGBColor(0x1A, 0x1A, 0x1A)
-ACCENT = RGBColor(0xE4, 0x57, 0x2E)
-BLUE = RGBColor(0x2F, 0x5D, 0x7C)
+INK = RGBColor(0x22, 0x22, 0x22)
+DARK = RGBColor(0x1F, 0x1F, 0x1F)
+ACCENT = RGBColor(0xD9, 0x62, 0x1B)
+BLUE = RGBColor(0x22, 0x22, 0x22)
 GREY = RGBColor(0x6B, 0x6B, 0x6B)
-LINK = RGBColor(0x1F, 0x4E, 0x79)
-HEX_INK, HEX_ACCENT, HEX_BLUE = "1A1A1A", "E4572E", "2F5D7C"
-HEX_PALE, HEX_PALE_ACC, HEX_ROW = "F2F2F2", "FBE3DA", "F7F7F7"
+LINK = RGBColor(0xC0, 0x56, 0x15)
+HEX_INK, HEX_ACCENT, HEX_BLUE = "1F1F1F", "D9621B", "222222"
+HEX_PALE, HEX_PALE_ACC, HEX_ROW = "FFF4EC", "FFF4EC", "FFFAF6"
 FONT = "Calibri"
 
 _bm_id = [100]
@@ -33,7 +35,7 @@ def new_document(header_text=None):
     n.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
     n.paragraph_format.space_after = Pt(6)
     n.paragraph_format.line_spacing = 1.15
-    for name, size, color, before, after in [("Heading 1", 20, INK, 18, 8), ("Heading 2", 13.5, BLUE, 14, 5),
+    for name, size, color, before, after in [("Heading 1", 22, INK, 4, 10), ("Heading 2", 13, INK, 16, 7),
                                              ("Heading 3", 11.5, INK, 10, 3), ("Title", 30, INK, 0, 6)]:
         s = st[name]
         s.font.name = FONT
@@ -53,6 +55,13 @@ def new_document(header_text=None):
         s.paragraph_format.space_before = Pt(before)
         s.paragraph_format.space_after = Pt(after)
         s.paragraph_format.keep_with_next = True
+    # Heading 2: orange bar on the left, like the Boost report
+    h2 = st["Heading 2"]
+    pPr = h2.element.get_or_add_pPr()
+    bdr = OxmlElement("w:pBdr"); l = OxmlElement("w:left")
+    l.set(qn("w:val"), "single"); l.set(qn("w:sz"), "36"); l.set(qn("w:space"), "8"); l.set(qn("w:color"), HEX_ACCENT)
+    bdr.append(l); pPr.append(bdr)
+    h2.paragraph_format.left_indent = Cm(0.35)
     for lst in ("List Bullet", "List Number"):
         st[lst].font.name = FONT
         st[lst].font.size = Pt(10.5)
@@ -252,11 +261,11 @@ def cell_text(cell, text, refs=None, bold=False, size=9, color=None, align=None)
 
 
 def table(doc, headers, rows, refs=None, widths=None, size=8.8, header_fill=HEX_INK, total_width_cm=16.4,
-          zebra=True, first_col_bold=False):
+          zebra=True, first_col_bold=True):
     t = doc.add_table(rows=1 + len(rows), cols=len(headers))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
-    table_borders(t, color="D0D0D0", size=4)
+    _row_rules(t)
     if widths is None:
         widths = [1] * len(headers)
     tot = sum(widths)
@@ -279,6 +288,19 @@ def table(doc, headers, rows, refs=None, widths=None, size=8.8, header_fill=HEX_
             cell_margins(c)
     fix_widths(t, wcm)
     return t
+
+
+def _row_rules(t):
+    """Boost-style rules: light horizontal lines, no verticals, heavy bottom rule."""
+    tblPr = t._tbl.tblPr
+    b = OxmlElement("w:tblBorders")
+    for e, val, sz, col in (("top", "nil", 0, ""), ("left", "nil", 0, ""), ("right", "nil", 0, ""),
+                            ("bottom", "single", 12, HEX_INK), ("insideH", "single", 4, "E3D5CA"), ("insideV", "nil", 0, "")):
+        el = OxmlElement(f"w:{e}"); el.set(qn("w:val"), val)
+        if val != "nil":
+            el.set(qn("w:sz"), str(sz)); el.set(qn("w:color"), col)
+        b.append(el)
+    tblPr.append(b)
 
 
 def fix_widths(t, wcm):
@@ -333,22 +355,50 @@ def set_page_number_format(section, fmt="decimal", start=1):
     sectPr.append(pg)
 
 
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "gim_logo.png")
+FOOTER_LEFT = "PGDM-BDA  \u00b7  Term II  \u00b7  2026\u201327  \u00b7  Prof. Shantanu Prasad"
+
+
+def _border(p, edge, color, sz="6", space="4"):
+    pPr = p._p.get_or_add_pPr()
+    bdr = pPr.find(qn("w:pBdr"))
+    if bdr is None:
+        bdr = OxmlElement("w:pBdr"); pPr.append(bdr)
+    b = OxmlElement(f"w:{edge}")
+    b.set(qn("w:val"), "single"); b.set(qn("w:sz"), sz); b.set(qn("w:color"), color); b.set(qn("w:space"), space)
+    bdr.append(b)
+
+
 def set_header_footer(section, header_text, page_label="Page "):
+    """Boost-style header (brand | crest | institute) and footer (programme line | Page N)."""
     section.header.is_linked_to_previous = False
     section.footer.is_linked_to_previous = False
+    width = section.page_width - section.left_margin - section.right_margin
     hp = section.header.paragraphs[0]
     hp.text = ""
-    r = hp.add_run(header_text); r.font.size = Pt(8); r.font.color.rgb = GREY
-    hp.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    pPr = hp._p.get_or_add_pPr()
-    bdr = OxmlElement("w:pBdr"); b = OxmlElement("w:bottom")
-    b.set(qn("w:val"), "single"); b.set(qn("w:sz"), "4"); b.set(qn("w:color"), "BFBFBF"); b.set(qn("w:space"), "4")
-    bdr.append(b); pPr.append(bdr)
+    hp.paragraph_format.tab_stops.add_tab_stop(int(width / 2), WD_TAB_ALIGNMENT.CENTER)
+    hp.paragraph_format.tab_stops.add_tab_stop(width, WD_TAB_ALIGNMENT.RIGHT)
+    left, _, rest = header_text.partition("|")
+    r = hp.add_run(left.strip()); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = INK
+    if rest:
+        r = hp.add_run("  |  " + rest.strip()); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = INK
+    hp.add_run("\t")
+    if os.path.exists(LOGO):
+        hp.add_run().add_picture(LOGO, width=Cm(0.85))
+    hp.add_run("\t")
+    r = hp.add_run("Goa Institute of Management"); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = INK
+    _border(hp, "bottom", HEX_ACCENT, "8", "4")
     fp = section.footer.paragraphs[0]
     fp.text = ""
-    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = fp.add_run(page_label); r.font.size = Pt(8.5); r.font.color.rgb = GREY
-    add_field(fp, "PAGE", size=8.5, color=GREY)
+    for pos in (Inches(3.25), Inches(6.5)):
+        fp.paragraph_format.tab_stops.add_tab_stop(pos, WD_TAB_ALIGNMENT.CLEAR)
+        hp.paragraph_format.tab_stops.add_tab_stop(pos, WD_TAB_ALIGNMENT.CLEAR)
+    fp.paragraph_format.tab_stops.add_tab_stop(width, WD_TAB_ALIGNMENT.RIGHT)
+    r = fp.add_run(FOOTER_LEFT); r.font.size = Pt(7.5); r.font.color.rgb = GREY
+    fp.add_run("\t")
+    r = fp.add_run(page_label); r.font.size = Pt(8); r.font.color.rgb = GREY
+    add_field(fp, "PAGE", size=8, color=INK, bold=True)
+    _border(fp, "top", "D9D9D9", "4", "4")
 
 
 def clear_header_footer(section):
@@ -377,3 +427,44 @@ def picture(doc, path, width_cm=15.5):
     p.paragraph_format.space_after = Pt(2)
     p.add_run().add_picture(path, width=Cm(width_cm))
     return p
+
+
+def framed_picture(doc, path, width_cm=12.5, border="BFBFBF"):
+    """Picture inside a thin-bordered single cell, centred (Boost-style photo frame)."""
+    t = doc.add_table(rows=1, cols=1)
+    t.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table_borders(t, color=border, size=6, inside=False, outer=True)
+    c = t.rows[0].cells[0]
+    cell_margins(c, 50, 50, 50, 50)
+    p = c.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_after = Pt(0)
+    p.paragraph_format.keep_with_next = True
+    p.add_run().add_picture(path, width=Cm(width_cm))
+    cant_split(t.rows[0])
+    fix_widths(t, [width_cm + 0.2])
+    return t
+
+
+def background_image(paragraph, path, width, height):
+    """Add a picture anchored behind text at the page's top-left corner, covering the page."""
+    from docx.oxml import parse_xml
+    run = paragraph.add_run()
+    run.add_picture(path, width=width, height=height)
+    inline = run._r.find(".//" + qn("wp:inline"))
+    graphic = inline.find(qn("a:graphic"))
+    docpr = inline.find(qn("wp:docPr"))
+    anchor = parse_xml(
+        '<wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+        'distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="0" behindDoc="1" '
+        'locked="1" layoutInCell="1" allowOverlap="1">'
+        '<wp:simplePos x="0" y="0"/>'
+        '<wp:positionH relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionH>'
+        '<wp:positionV relativeFrom="page"><wp:posOffset>0</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{int(width)}" cy="{int(height)}"/>'
+        '<wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/></wp:anchor>')
+    anchor.append(docpr)
+    cnv = parse_xml('<wp:cNvGraphicFramePr xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"/>')
+    anchor.append(cnv)
+    anchor.append(graphic)
+    inline.getparent().replace(inline, anchor)

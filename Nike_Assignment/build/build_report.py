@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "charts")
 PHOTOS = os.path.join(ROOT, "photos")
 NAME = "Nike_Running_Marketing_Management_Report"
-HEADER = "Nike Running Footwear  |  Marketing Management Assignment  |  GIM 2026-27"
+HEADER = "NIKE | Marketing Management Assignment Report"
 
 SECTIONS = [
     (1, "Introduction to the Company and Product", A.S1, "Brief section 1: company, brand and product introduction",
@@ -47,6 +47,42 @@ SECTIONS = [
 ]
 
 FIG_W = {"timeline": 16, "perceptual": 13, "channels": 15.5, "plc": 14.5, "sources": 14, "tmm": 13.5}
+
+
+def caption(doc, kind, n, cap, center=False):
+    p = D.para(doc, "", keep=True, after=3, before=6, align="c" if center else None)
+    r = p.add_run(f"{kind} {n}"); r.bold = True; r.font.color.rgb = D.ACCENT; r.font.size = Pt(9)
+    r = p.add_run("  |  "); r.font.color.rgb = RGBColor(0xBF, 0xBF, 0xBF); r.font.size = Pt(9)
+    r = p.add_run(cap); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.INK
+    return p
+
+
+def source(doc, text, center=False):
+    p = D.para(doc, "", after=9, before=2, align="c" if center else None)
+    body = text[len("Source:"):].strip() if text.startswith("Source:") else text
+    r = p.add_run("Source: "); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = D.GREY
+    D.rich(p, body, REFS, size=8, italic=True, color=D.GREY)
+    return p
+
+
+def make_cover_bg():
+    """Full-page A4 background: dark top band with orange rule, dark bottom band with caption."""
+    from PIL import Image, ImageDraw, ImageFont
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "cover_bg.png")
+    W, H = 2480, 3508
+    im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im)
+    dark, orange = (0x1F, 0x1F, 0x1F), (0xD9, 0x62, 0x1B)
+    d.rectangle([0, 0, W, 118], fill=dark); d.rectangle([0, 118, W, 132], fill=orange)
+    d.rectangle([0, H - 170, W, H - 156], fill=orange); d.rectangle([0, H - 156, W, H], fill=dark)
+    try:
+        f = ImageFont.truetype("/usr/share/fonts/truetype/crosextra/Carlito-Regular.ttf", 44)
+    except OSError:
+        f = ImageFont.load_default()
+    txt = "Marketing Management  \u00b7  Assignment & Viva  \u00b7  Report component"
+    w = d.textlength(txt, font=f)
+    d.text(((W - w) / 2, H - 100), txt, fill=(235, 235, 235), font=f)
+    im.save(path)
+    return path
 
 
 class Builder:
@@ -82,36 +118,30 @@ class Builder:
                 _, cap, headers, rows, src, widths = b
                 self.tn += 1
                 anchor = f"tab_{self.tn}"
-                p = D.para(doc, "", keep=True, after=3, before=6)
-                r = p.add_run(f"Table {self.tn}: "); r.bold = True; r.font.color.rgb = D.ACCENT; r.font.size = Pt(9.5)
-                r = p.add_run(cap); r.bold = True; r.font.size = Pt(9.5)
+                p = caption(doc, "Table", self.tn, cap)
                 D.add_bookmark(p, anchor)
                 self.tables.append((f"Table {self.tn}: {cap}", anchor))
                 D.table(doc, headers, rows, REFS, widths=widths)
-                D.para(doc, src, REFS, size=8, italic=True, color=D.GREY, after=8, before=2)
+                source(doc, src)
             elif kind == "fig":
                 _, name, cap, src = b
                 self.fn += 1
                 anchor = f"fig_{self.fn}"
                 D.picture(doc, os.path.join(CHARTS, name + ".png"), FIG_W.get(name, 15))
-                p = D.para(doc, "", align="c", keep=True, after=1)
-                r = p.add_run(f"Figure {self.fn}: "); r.bold = True; r.font.color.rgb = D.ACCENT; r.font.size = Pt(9.5)
-                r = p.add_run(cap); r.bold = True; r.font.size = Pt(9.5)
+                p = caption(doc, "Figure", self.fn, cap, center=True)
                 D.add_bookmark(p, anchor)
                 self.figures.append((f"Figure {self.fn}: {cap}", anchor))
-                D.para(doc, src, REFS, size=8, italic=True, color=D.GREY, align="c", after=10)
+                source(doc, src, center=True)
             elif kind == "photo":
                 path = os.path.join(PHOTOS, b[1])
                 if os.path.exists(path):
                     self.fn += 1
                     anchor = f"fig_{self.fn}"
-                    D.picture(doc, path, 11)
-                    p = D.para(doc, "", align="c", keep=True, after=1)
-                    r = p.add_run(f"Figure {self.fn}: "); r.bold = True; r.font.color.rgb = D.ACCENT; r.font.size = Pt(9.5)
-                    r = p.add_run(b[2]); r.bold = True; r.font.size = Pt(9.5)
+                    D.framed_picture(doc, path, 12.5)
+                    p = caption(doc, "Figure", self.fn, b[2], center=True)
                     D.add_bookmark(p, anchor)
                     self.figures.append((f"Figure {self.fn}: {b[2]}", anchor))
-                    D.para(doc, "Source: Author's own photograph.", size=8, italic=True, color=D.GREY, align="c", after=10)
+                    source(doc, b[3] if len(b) > 3 else "Source: Author's own photograph.", center=True)
             elif kind == "box":
                 fill, col = (D.HEX_PALE, D.BLUE) if b[1].startswith("Note") else (D.HEX_PALE_ACC, D.ACCENT)
                 D.box(doc, b[1], b[2], REFS, fill=fill, title_color=col)
@@ -124,16 +154,14 @@ class Builder:
         doc = self.doc
         self.tn += 1
         anchor = f"tab_{self.tn}"
-        p = D.para(doc, "", keep=True, after=3)
-        r = p.add_run(f"Table {self.tn}: "); r.bold = True; r.font.color.rgb = D.ACCENT; r.font.size = Pt(9.5)
-        r = p.add_run("SWOT analysis of Nike Running in India"); r.bold = True; r.font.size = Pt(9.5)
+        p = caption(doc, "Table", self.tn, "SWOT analysis of Nike Running in India")
         D.add_bookmark(p, anchor)
         self.tables.append((f"Table {self.tn}: SWOT analysis of Nike Running in India", anchor))
         t = doc.add_table(rows=2, cols=2)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
-        fills = {"Strengths": ("2F5D7C", "E3ECF2"), "Weaknesses": ("6B6B6B", "EFEFEF"),
-                 "Opportunities": ("3A8F85", "E1F0EE"), "Threats": ("E4572E", "FBE3DA")}
+        fills = {"Strengths": ("2E6B4F", "EAF4EE"), "Weaknesses": ("A23B2A", "FBEAE7"),
+                 "Opportunities": ("2F5D7C", "E8F0F6"), "Threats": ("D9621B", "FFF1E6")}
         for idx, key in enumerate(["Strengths", "Weaknesses", "Opportunities", "Threats"]):
             c = t.rows[idx // 2].cells[idx % 2]
             c.width = Cm(8.2)
@@ -148,34 +176,38 @@ class Builder:
         for row in t.rows:
             D.cant_split(row)
         D.fix_widths(t, [8.2, 8.2])
-        D.para(doc, "Source: Author's analysis using evidence from Sections 2-9.", size=8, italic=True, color=D.GREY, after=8)
+        source(doc, "Source: Author's analysis using evidence from Sections 2-9.")
 
     # ---- section opener ----
     def opener(self, num, title, brief, concepts):
         doc = self.doc
         if num in self.breaks:
             D.page_break(doc)
-        p = D.para(doc, "", before=14, after=0, keep=True)
-        r = p.add_run(f"SECTION {num:02d}"); r.bold = True; r.font.size = Pt(9.5); r.font.color.rgb = D.ACCENT
+        p = D.para(doc, "", before=18, after=0, keep=True)
+        r = p.add_run(f"SECTION {num:02d}"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.ACCENT
         anchor = f"sec_{num}"
-        h = doc.add_paragraph(style="Heading 1"); h.add_run(f"{num}. {title}")
+        h = doc.add_paragraph(style="Heading 1"); h.add_run(title)
         h.paragraph_format.space_before = Pt(0)
         D.add_bookmark(h, anchor)
-        self.toc.append((f"{num}. {title}", anchor, 0))
-        t = doc.add_table(rows=1, cols=2)
+        self.toc.append((f"{num:02d}   {title}", anchor, 0))
+        self.brief_box(brief, concepts)
+
+    def brief_box(self, brief, concepts):
+        doc = self.doc
+        t = doc.add_table(rows=2, cols=2)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
-        D.table_borders(t, inside=False, outer=False)
-        for i, (lab, txt) in enumerate((("Answers", brief), ("Course concepts applied", concepts))):
-            c = t.rows[0].cells[i]
-            c.width = Cm(8.2); D.shade(c, D.HEX_PALE); D.cell_margins(c, 80, 80, 140, 140)
-            q = c.paragraphs[0]
-            rr = q.add_run(lab.upper() + "\n"); rr.bold = True; rr.font.size = Pt(7.5); rr.font.color.rgb = D.GREY
-            rr = q.add_run(txt); rr.font.size = Pt(9)
-            q.paragraph_format.space_after = Pt(0)
-            q.paragraph_format.keep_with_next = True
-        D.cant_split(t.rows[0])
-        D.fix_widths(t, [8.2, 8.2])
-        D.para(doc, "", after=2, keep=True)
+        D.table_borders(t, color="FFFFFF", size=6)
+        for i, (lab, txt) in enumerate((("BRIEF REQUIREMENT", brief), ("CONCEPTS APPLIED", concepts))):
+            a, b = t.rows[i].cells
+            D.shade(a, D.HEX_INK); D.shade(b, D.HEX_PALE)
+            D.cell_margins(a, 70, 70, 110, 110); D.cell_margins(b, 70, 70, 110, 110)
+            D.cell_text(a, lab, bold=True, size=7.5, color=RGBColor(255, 255, 255))
+            D.cell_text(b, txt, size=9)
+            for c in (a, b):
+                c.paragraphs[0].paragraph_format.keep_with_next = True
+            D.cant_split(t.rows[i])
+        D.fix_widths(t, [4.0, 12.4])
+        D.para(doc, "", after=4, keep=True)
 
     def unnumbered(self, title, anchor, new_page=True):
         if new_page:
@@ -197,8 +229,13 @@ class Builder:
         sec = doc.add_section(WD_SECTION.NEW_PAGE)
         D.set_page_number_format(sec, "decimal", 1)
         D.set_header_footer(sec, HEADER)
-        h = doc.add_paragraph(style="Heading 1"); h.add_run("Introduction"); D.add_bookmark(h, "intro")
-        self.toc.append(("Introduction", "intro", 0))
+        p = D.para(doc, "", after=0, keep=True)
+        r = p.add_run("INTRODUCTION"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.ACCENT
+        h = doc.add_paragraph(style="Heading 1"); h.add_run("Introduction and Research Approach"); D.add_bookmark(h, "intro")
+        h.paragraph_format.space_before = Pt(0)
+        self.toc.append(("Introduction and Research Approach", "intro", 0))
+        self.brief_box("Assignment brief: choice of firm and product; secondary data must be used and acknowledged; qualitative interviews with at least five stakeholders",
+                       "Marketing research process; exploratory vs descriptive research; secondary vs primary data")
         self.render(A.INTRO)
         for num, title, blocks, brief, concepts in SECTIONS:
             self.opener(num, title, brief, concepts)
@@ -224,50 +261,73 @@ class Builder:
 
     def cover(self):
         doc = self.doc
-        D.clear_header_footer(doc.sections[0])
-        t = doc.add_table(rows=1, cols=1); D.table_borders(t, inside=False, outer=False)
-        c = t.rows[0].cells[0]; c.width = Cm(16.4); D.shade(c, D.HEX_INK); D.cell_margins(c, 500, 500, 400, 400)
-        p = c.paragraphs[0]
-        r = p.add_run("GOA INSTITUTE OF MANAGEMENT  |  PGDM - BIG DATA ANALYTICS  |  TERM II"); r.font.size = Pt(9); r.bold = True
-        r.font.color.rgb = RGBColor(0xBF, 0xBF, 0xBF)
-        p = c.add_paragraph(); r = p.add_run("Marketing Management: Individual Assignment & Viva"); r.font.size = Pt(11)
-        r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-        p.paragraph_format.space_before = Pt(30)
-        p = c.add_paragraph(); r = p.add_run("NIKE"); r.bold = True; r.font.size = Pt(54); r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-        p.paragraph_format.space_after = Pt(0)
-        p = c.add_paragraph(); r = p.add_run("RUNNING FOOTWEAR"); r.bold = True; r.font.size = Pt(26); r.font.color.rgb = D.ACCENT
-        p = c.add_paragraph(); r = p.add_run(A.SUBTITLE); r.font.size = Pt(12.5); r.font.color.rgb = RGBColor(0xE6, 0xE6, 0xE6)
-        p.paragraph_format.space_before = Pt(14); p.paragraph_format.space_after = Pt(30)
-        photo = os.path.join(PHOTOS, "nike_cover.jpg")
+        sec = doc.sections[0]
+        D.clear_header_footer(sec)
+        sec.top_margin = Cm(1.9); sec.bottom_margin = Cm(1.6)
+        W = RGBColor(255, 255, 255)
+        p = D.para(doc, "", align="c", after=4)
+        D.background_image(p, make_cover_bg(), sec.page_width, sec.page_height)
+        p.add_run().add_picture(D.LOGO, width=Cm(2.7))
+
+        def line(text, size, color=D.INK, bold=False, after=2, before=0, spacing=None, italic=False):
+            q = D.para(doc, "", align="c", after=after, before=before)
+            r = q.add_run(text); r.font.size = Pt(size); r.font.color.rgb = color; r.bold = bold; r.italic = italic
+            if spacing:
+                rPr = r._r.get_or_add_rPr(); sp = D.OxmlElement("w:spacing"); sp.set(D.qn("w:val"), str(spacing)); rPr.append(sp)
+            return q
+
+        line("GOA INSTITUTE OF MANAGEMENT", 13, D.DARK, True, after=1, before=4, spacing=40)
+        line("Sanquelim Campus, Poriem, Sattari, Goa", 9, D.GREY, after=8)
+        q = line("", 4, after=6); D._border(q, "bottom", D.HEX_ACCENT, "12", "1")
+        q.paragraph_format.left_indent = Cm(6.6); q.paragraph_format.right_indent = Cm(6.6)
+        line("POST GRADUATE DIPLOMA IN MANAGEMENT \u2014 BIG DATA ANALYTICS", 9, D.DARK, True, after=1, spacing=10)
+        line("Term II  \u00b7  Academic Year 2026\u201327", 9, D.GREY, after=10)
+        line("Marketing Management", 13, D.ACCENT, True, after=1)
+        line("Individual Assignment Report", 9.5, D.GREY, after=4)
+        line("NIKE", 46, D.DARK, True, after=0)
+        line("A Marketing Management Analysis of Nike Running Footwear", 13, D.INK, after=0)
+        line("in the Indian Sports Footwear Market", 13, D.INK, after=3)
+        line("NIKE, Inc. (Nike India)  \u00b7  Sports & Athletic Footwear: Running", 8.5, D.GREY, after=8)
+        photo = os.path.join(PHOTOS, "cover.jpg")
         if os.path.exists(photo):
-            D.para(doc, "", after=4)
-            D.picture(doc, photo, 7.5)
-        else:
-            D.para(doc, "", after=20)
-        rows = [("Submitted to", "Prof. Shantanu Prasad"), ("Submitted by", "[Student name]"),
-                ("Roll number", "[Roll number]"), ("Programme", "PGDM - Big Data Analytics, Term II, 2026-27"),
-                ("Brand / Product", "Nike / Nike Running Footwear (focus: Pegasus; Vegam Run)"),
-                ("Company", "NIKE, Inc. and its Indian operations"), ("Submission date", "29 November 2026")]
-        t = doc.add_table(rows=len(rows), cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER
-        D.table_borders(t, color="D9D9D9", size=4, outer=False)
-        for i, (a, b) in enumerate(rows):
-            D.cell_text(t.rows[i].cells[0], a, bold=True, size=10, color=D.GREY)
-            D.cell_text(t.rows[i].cells[1], b, size=10)
-            t.rows[i].cells[0].width = Cm(4.5); t.rows[i].cells[1].width = Cm(11.9)
-            for c in t.rows[i].cells: D.cell_margins(c, 70, 70, 100, 100)
-        D.para(doc, "", after=10)
-        t = doc.add_table(rows=1, cols=1); D.table_borders(t, inside=False, outer=False)
-        c = t.rows[0].cells[0]; D.shade(c, D.HEX_ACCENT); D.cell_margins(c, 120, 120, 300, 300)
-        p = c.paragraphs[0]; p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r = p.add_run("Goa Institute of Management, Sanquelim Campus, Goa  |  Academic Year 2026-27"); r.font.size = Pt(9)
-        r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF); r.bold = True
+            D.framed_picture(doc, photo, 11.2, border="D9D9D9")
+        D.para(doc, "", after=6)
+        # submitted by / to
+        t = doc.add_table(rows=1, cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        tblPr = t._tbl.tblPr; b = D.OxmlElement("w:tblBorders")
+        for e, val in (("top", "single"), ("bottom", "single"), ("insideV", "single")):
+            el = D.OxmlElement(f"w:{e}"); el.set(D.qn("w:val"), val); el.set(D.qn("w:sz"), "4"); el.set(D.qn("w:color"), "D9D9D9"); b.append(el)
+        tblPr.append(b)
+        for c, (lab, name, l2, l3) in zip(t.rows[0].cells, (
+                ("SUBMITTED BY", "Samarth Kamat", "Roll No. B2026098", "PGDM \u2014 Big Data Analytics"),
+                ("SUBMITTED TO", "Prof. Shantanu Prasad", "Faculty, Marketing Management", "Goa Institute of Management"))):
+            D.cell_margins(c, 70, 70, 100, 100)
+            q = c.paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.CENTER; q.paragraph_format.space_after = Pt(3)
+            r = q.add_run(lab); r.bold = True; r.font.size = Pt(7.5); r.font.color.rgb = D.ACCENT
+            for txt, sz, bold in ((name, 12, True), (l2, 9, False), (l3, 9, False)):
+                q = c.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.CENTER; q.paragraph_format.space_after = Pt(1)
+                r = q.add_run(txt); r.bold = bold; r.font.size = Pt(sz); r.font.color.rgb = D.DARK if bold else D.INK
+        D.fix_widths(t, [7.6, 7.6])
+        line("Date of submission: 29 November 2026", 9.5, D.DARK, True, after=2, before=8)
+        line("Cover image: Nike 'Just Do It' running campaign creative, \u00a9 NIKE, Inc. \u2014 reproduced for academic analysis only. "
+             "Section 11 is the student's own proposal, not an existing Nike plan.", 7.5, D.GREY, italic=True, after=0)
 
     def front_matter(self):
         doc = self.doc
         h = doc.add_paragraph(style="Heading 1"); h.add_run("Declaration")
-        D.para(doc, "I declare that this assignment on Nike Running Footwear is my own work, prepared for the Marketing Management course at Goa Institute of Management. All secondary sources used are acknowledged in the text and listed in the References. All primary research (interviews) was conducted by me with the consent of the respondents.", align="j")
-        D.para(doc, "Use of AI tools: [complete as per GIM policy, or delete this line].", italic=True, color=D.GREY)
-        D.para(doc, "Signature: ____________________          Name: [Student name]          Date: ____________", before=24)
+        D.para(doc, "I, **Samarth Kamat**, Roll No. **B2026098**, a student of PGDM \u2014 Big Data Analytics (Term II, 2026\u201327) at Goa Institute of Management, declare that this report, *A Marketing Management Analysis of Nike Running Footwear in the Indian Sports Footwear Market*, is my own work, prepared for the Marketing Management course taught by Prof. Shantanu Prasad. It has not been submitted for any other course or programme.".replace("*", ""), align="j")
+        D.para(doc, "All secondary sources (tables, figures, data and campaign material) are acknowledged where they are used and listed in the References. The qualitative interviews reported in this document were conducted by me with the informed consent of the respondents, whose identities are anonymised.", align="j")
+        D.para(doc, "", after=14)
+        t = doc.add_table(rows=5, cols=2)
+        D.table_borders(t, inside=False, outer=False)
+        for i, (k, v) in enumerate((("Signature:", ""), ("Name:", "Samarth Kamat"), ("Roll No.:", "B2026098"),
+                                    ("Date:", "29 November 2026"), ("Place:", "Sanquelim, Goa"))):
+            D.cell_text(t.rows[i].cells[0], k, bold=True, size=10, color=D.DARK)
+            D.cell_text(t.rows[i].cells[1], v, size=10)
+            for c in t.rows[i].cells:
+                D.cell_margins(c, 60, 60, 60, 60)
+        D.fix_widths(t, [3.0, 8.0])
+        D._border(t.rows[0].cells[1].paragraphs[0], "bottom", "999999", "4", "1")
         h = doc.add_paragraph(style="Heading 1"); h.add_run("Acknowledgement"); h.paragraph_format.space_before = Pt(30)
         D.para(doc, "I thank Prof. Shantanu Prasad for his guidance in the Marketing Management course, the respondents who gave their time for the interviews, and the store staff who allowed observation of their running-shoe displays.", align="j")
         D.page_break(doc)
@@ -275,11 +335,13 @@ class Builder:
         t = doc.add_table(rows=1, cols=4); t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
         for i, (big, small) in enumerate(A.EXEC_FIGURES):
-            c = t.rows[0].cells[i]; c.width = Cm(4.1); D.shade(c, D.HEX_PALE); D.cell_margins(c, 120, 120, 100, 100)
-            q = c.paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            r = q.add_run(big); r.bold = True; r.font.size = Pt(17); r.font.color.rgb = D.ACCENT
-            q = c.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            D.rich(q, small, REFS, size=8)
+            c = t.rows[0].cells[i]; c.width = Cm(4.1); D.shade(c, D.HEX_INK); D.cell_margins(c, 140, 140, 120, 120)
+            q = c.paragraphs[0]
+            r = q.add_run(big); r.bold = True; r.font.size = Pt(17); r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+            q = c.add_paragraph()
+            plain = re.sub(r"\[\[([^\]]+)\]\]", lambda m: "(" + "; ".join(REFS[k.strip()][0] for k in m.group(1).split(";")) + ")", small)
+            r = q.add_run(plain); r.font.size = Pt(7.5); r.font.color.rgb = RGBColor(0xF3, 0xD9, 0xC6)
+        D.fix_widths(t, [4.1] * 4)
         D.para(doc, "", after=4)
         for t_ in A.EXEC_SUMMARY:
             D.para(doc, t_, REFS, align="j")
@@ -369,7 +431,7 @@ def page_map(pdf, builder):
         texts.append(re.sub(r"\s+", " ", t))
     # first main page = page whose footer says "Page 1" and contains "Introduction" heading
     start_search = next(i for i, t in enumerate(texts) if "Abbreviations" in t and "Meaning" in t) + 1
-    first_main = next(i for i in range(start_search, n) if "Purpose and scope" in texts[i])
+    first_main = next(i for i in range(start_search, n) if "Purpose and scope" in texts[i] and "Research Approach" in texts[i])
     # contents pages end before first page containing "Abbreviations" table
     start_search = next(i for i, t in enumerate(texts) if "Abbreviations" in t and "Meaning" in t) + 1
     res = {}
@@ -379,7 +441,7 @@ def page_map(pdf, builder):
 
     entries = [(t, a) for t, a, _ in builder.toc] + builder.tables + builder.figures
     for text, anchor in entries:
-        key = norm(text)[:60]
+        key = norm(re.sub(r"^(\d+\s+|(Table|Figure) \d+: )", "", text))[:60]
         found = None
         for i in range(start_search, n):
             if key in texts[i]:

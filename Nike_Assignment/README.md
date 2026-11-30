@@ -7,7 +7,7 @@ Brand: **Nike** | Product: **Running footwear in India** (core product: Pegasus;
 | File | What it is |
 |---|---|
 | `Nike_Running_Marketing_Management_Report.docx` / `.pdf` | Full report: cover, front matter, all 11 sections, conclusion, limitations, 73 APA references, appendices. Contents, tables, figures and citations are clickable. |
-| `Nike_Running_Presentation.pptx` | 22 slides with speaker notes, matching the report |
+| `Nike_Running_Presentation.pptx` | 23 slides (incl. Thank you) with speaker notes, matching the report |
 | `Nike_Running_Interview_Toolkit.docx` | Research objectives, method, sampling, 8 questionnaires, recording template, coding and thematic frameworks, findings template, limitations, store-visit sheet |
 | `Nike_Running_Viva_Preparation.docx` | 53 likely viva questions with spoken-style answers |
 | `Nike_Running_Data_Workbook.xlsx` | Source log, price comparison, India revenue, perceptual map from ratings, Google Trends template, interview coding with theme counts, hypotheses, KPI tracker |
@@ -17,9 +17,9 @@ Brand: **Nike** | Product: **Running footwear in India** (core product: Pegasus;
 | `Nike_Viva_Interview_Pack.docx` | All three viva folders in one file, plus rating card and field notes |
 
 ## Still to do by the student
-1. Add name, roll number and signature (cover, Declaration, title slide).
+1. Sign the Declaration page.
 2. Conduct the interviews (minimum 5; 8 planned). Answers are not pre-written.
-3. Add photos to `photos/` (see `photos/README.md`) and rebuild.
+3. Send the remaining photos (product shot, store shelf); see `photos/README.md` for where each one goes.
 4. Open each link in the workbook's Source_Log once to confirm it.
 
 ## Rebuild

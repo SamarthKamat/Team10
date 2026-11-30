@@ -11,8 +11,11 @@ import viva_data as V
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "charts")
 PH = os.path.join(ROOT, "photos")
-INK = RGBColor(0x1A, 0x1A, 0x1A); ACC = RGBColor(0xE4, 0x57, 0x2E); GREY = RGBColor(0x6B, 0x6B, 0x6B)
-PALE = RGBColor(0xF2, 0xF2, 0xF2); WHITE = RGBColor(255, 255, 255); BLUE = RGBColor(0x2F, 0x5D, 0x7C)
+INK = RGBColor(0x22, 0x22, 0x22); ACC = RGBColor(0xD9, 0x62, 0x1B); GREY = RGBColor(0x6B, 0x6B, 0x6B)
+DARK = RGBColor(0x1F, 0x1F, 0x1F)
+LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "gim_logo.png")
+FOOT = "Nike \u00b7 Marketing Management \u00b7 Samarth Kamat (B2026098) \u00b7 GIM PGDM-BDA 2026\u201327"
+PALE = RGBColor(0xFF, 0xF4, 0xEC); WHITE = RGBColor(255, 255, 255); BLUE = RGBColor(0x2F, 0x5D, 0x7C)
 FONT = "Calibri"
 
 prs = Presentation()
@@ -21,13 +24,21 @@ BLANK = prs.slide_layouts[6]
 N = [0]
 
 
-def rect(s, x, y, w, h, fill, line=False):
+def rect(s, x, y, w, h, fill, line=False, shadow=False):
     r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h)
     r.fill.solid(); r.fill.fore_color.rgb = fill
-    if not line:
+    if line:
+        r.line.color.rgb = RGBColor(0xE8, 0xD3, 0xC2); r.line.width = Pt(0.75)
+    else:
         r.line.fill.background()
-    r.shadow.inherit = False
+    if not shadow:
+        r.shadow.inherit = False
     return r
+
+
+def card(s, x, y, w, h):
+    """Cream card with thin border and soft shadow, as on the Boost slides."""
+    return rect(s, x, y, w, h, PALE, line=True, shadow=True)
 
 
 def text(s, x, y, w, h, t, size=16, bold=False, color=INK, align=PP_ALIGN.LEFT, anchor=MSO_ANCHOR.TOP):
@@ -59,11 +70,14 @@ def bullets(s, x, y, w, h, items, size=16, color=INK, gap=8):
 def slide(title, kicker, notes):
     N[0] += 1
     s = prs.slides.add_slide(BLANK)
-    rect(s, 0, 0, Inches(0.18), prs.slide_height, ACC)
-    text(s, Inches(0.6), Inches(0.35), Inches(11), Inches(0.35), kicker.upper(), 11, True, ACC)
-    text(s, Inches(0.6), Inches(0.65), Inches(12), Inches(0.8), title, 28, True, INK)
-    text(s, Inches(0.6), Inches(7.0), Inches(9), Inches(0.3), "Nike Running Footwear | Marketing Management | GIM 2026-27", 9, False, GREY)
-    text(s, Inches(12.0), Inches(7.0), Inches(0.8), Inches(0.3), str(N[0]), 9, True, GREY, PP_ALIGN.RIGHT)
+    rect(s, 0, 0, prs.slide_width, Inches(0.16), DARK)
+    rect(s, 0, Inches(0.16), prs.slide_width, Inches(0.04), ACC)
+    rect(s, 0, Inches(0.2), Inches(0.12), prs.slide_height - Inches(0.2), ACC)
+    s.shapes.add_picture(LOGO, Inches(12.45), Inches(0.32), height=Inches(0.55))
+    text(s, Inches(0.55), Inches(0.38), Inches(11), Inches(0.3), kicker.upper(), 10, True, ACC)
+    text(s, Inches(0.55), Inches(0.62), Inches(11.7), Inches(0.75), title, 26, True, INK)
+    text(s, Inches(0.55), Inches(7.08), Inches(10), Inches(0.3), FOOT, 8, False, GREY)
+    text(s, Inches(12.0), Inches(7.08), Inches(0.8), Inches(0.3), str(N[0]), 9, True, GREY, PP_ALIGN.RIGHT)
     s.notes_slide.notes_text_frame.text = notes
     return s
 
@@ -85,7 +99,7 @@ def table(s, x, y, w, headers, rows, size=11, col_w=None, row_h=0.36):
                     rr.font.size = Pt(size); rr.font.name = FONT
                     rr.font.bold = r == 0
                     rr.font.color.rgb = WHITE if r == 0 else INK
-            cell.fill.solid(); cell.fill.fore_color.rgb = INK if r == 0 else (PALE if r % 2 == 0 else WHITE)
+            cell.fill.solid(); cell.fill.fore_color.rgb = DARK if r == 0 else (PALE if r % 2 == 0 else WHITE)
     return t
 
 
@@ -95,22 +109,38 @@ def img(s, name, x, y, w=None, h=None, folder=CH):
 
 
 def stat(s, x, y, big, small, w=Inches(2.9)):
-    rect(s, x, y, w, Inches(1.35), PALE)
-    text(s, x, y + Inches(0.12), w, Inches(0.6), big, 28, True, ACC, PP_ALIGN.CENTER)
-    text(s, x + Inches(0.1), y + Inches(0.78), w - Inches(0.2), Inches(0.5), small, 11, False, GREY, PP_ALIGN.CENTER)
+    card(s, x, y, w, Inches(1.35))
+    text(s, x + Inches(0.2), y + Inches(0.12), w - Inches(0.3), Inches(0.55), big, 24, True, ACC)
+    text(s, x + Inches(0.2), y + Inches(0.72), w - Inches(0.3), Inches(0.6), small, 11, False, INK)
 
 
-# 1 Title
+# 1 Title (Boost-style cover)
 N[0] += 1
 s = prs.slides.add_slide(BLANK)
-rect(s, 0, 0, prs.slide_width, prs.slide_height, INK)
-rect(s, 0, Inches(6.6), prs.slide_width, Inches(0.9), ACC)
-text(s, Inches(0.8), Inches(0.8), Inches(11), Inches(0.4), "GOA INSTITUTE OF MANAGEMENT  |  PGDM - BIG DATA ANALYTICS  |  MARKETING MANAGEMENT", 12, True, RGBColor(0xBF, 0xBF, 0xBF))
-text(s, Inches(0.8), Inches(2.0), Inches(11), Inches(1.3), "NIKE", 80, True, WHITE)
-text(s, Inches(0.8), Inches(3.3), Inches(11), Inches(0.8), "RUNNING FOOTWEAR IN INDIA", 36, True, ACC)
-text(s, Inches(0.8), Inches(4.3), Inches(11), Inches(0.8), "A marketing management analysis: from global running leader to India's first-choice running brand?", 18, False, RGBColor(0xE0, 0xE0, 0xE0))
-text(s, Inches(0.8), Inches(6.78), Inches(12), Inches(0.5), "[Student name]  |  [Roll number]  |  Prof. Shantanu Prasad  |  29 November 2026", 14, True, WHITE)
-s.notes_slide.notes_text_frame.text = "Good morning. My assignment is on Nike's running footwear in India. I focus on the Pegasus, Nike's everyday running shoe, and the new Vegam Run, Nike's first shoe designed for India."
+rect(s, 0, 0, prs.slide_width, Inches(0.3), DARK); rect(s, 0, Inches(0.3), prs.slide_width, Inches(0.05), ACC)
+rect(s, 0, Inches(7.15), prs.slide_width, Inches(0.05), ACC); rect(s, 0, Inches(7.2), prs.slide_width, Inches(0.3), DARK)
+s.shapes.add_picture(LOGO, Inches(0.6), Inches(0.65), height=Inches(0.8))
+text(s, Inches(1.55), Inches(0.72), Inches(5.5), Inches(0.4), "GOA INSTITUTE OF MANAGEMENT", 18, True, DARK)
+text(s, Inches(1.55), Inches(1.1), Inches(5.5), Inches(0.3), "PGDM \u2014 Big Data Analytics  \u00b7  Term II  \u00b7  Academic Year 2026\u201327", 11, False, GREY)
+rect(s, Inches(0.6), Inches(1.75), Inches(1.2), Inches(0.05), ACC)
+text(s, Inches(0.6), Inches(1.95), Inches(6), Inches(0.4), "Marketing Management  \u00b7  Individual Assignment", 15, True, ACC)
+text(s, Inches(0.55), Inches(2.4), Inches(6.5), Inches(1.1), "NIKE", 66, True, DARK)
+text(s, Inches(0.6), Inches(3.55), Inches(6.2), Inches(0.9), "A marketing management analysis of Nike running footwear in the Indian sports footwear market", 18, False, INK)
+text(s, Inches(0.6), Inches(4.5), Inches(6.2), Inches(0.3), "NIKE, Inc. (Nike India)  \u00b7  Sports & Athletic Footwear: Running", 11, False, GREY)
+for k, (lab, name, l2) in enumerate((("SUBMITTED BY", "Samarth Kamat", "Roll No. B2026098"),
+                                     ("SUBMITTED TO", "Prof. Shantanu Prasad", "Faculty, Marketing Management"))):
+    x = Inches(0.6 + k * 3.1)
+    card(s, x, Inches(5.05), Inches(2.85), Inches(1.4))
+    text(s, x + Inches(0.2), Inches(5.17), Inches(2.5), Inches(0.3), lab, 9, True, ACC)
+    text(s, x + Inches(0.2), Inches(5.45), Inches(2.6), Inches(0.45), name, 15, True, DARK)
+    text(s, x + Inches(0.2), Inches(5.9), Inches(2.6), Inches(0.35), l2, 11, False, INK)
+cov = os.path.join(PH, "cover.jpg")
+if os.path.exists(cov):
+    pic = s.shapes.add_picture(cov, Inches(7.1), Inches(0.75), width=Inches(5.85))
+    pic.line.color.rgb = RGBColor(0xD9, 0xD9, 0xD9); pic.line.width = Pt(0.75)
+    text(s, Inches(7.1), Inches(4.1), Inches(5.85), Inches(0.3), "Nike 'Just Do It' running campaign creative  \u00b7  \u00a9 NIKE, Inc.", 9, False, GREY, PP_ALIGN.CENTER)
+text(s, Inches(7.1), Inches(4.55), Inches(5.85), Inches(0.4), "29 November 2026", 14, True, ACC, PP_ALIGN.CENTER)
+s.notes_slide.notes_text_frame.text = "Good morning. My assignment is on Nike's running footwear in India. I focus on the Pegasus, Nike's everyday running shoe, and the new Vegam Run, Nike's first shoe designed for India. The cover image is Nike's own 'Just Do It' running creative, which sums up the brand's performance-first positioning."
 
 # 2 Company
 s = slide("NIKE, Inc.: a running company at heart", "Company introduction",
@@ -128,11 +158,17 @@ table(s, Inches(0.6), Inches(1.7), Inches(7.6), ["Tier", "Model", "India MRP (Rs
     ["Entry / India-built", "Vegam Run", "3,795 (reported)"], ["Core daily", "Pegasus 42", "12,995"],
     ["Max cushion", "Vomero 18", "13,295-14,995"], ["Premium", "Pegasus Premium", "19,295"],
     ["Race", "Alphafly 4, Vaporfly, Swooshfly", "Not verified"]], size=13, col_w=[2.2, 3, 2], row_h=0.5)
-if os.path.exists(os.path.join(PH, "nike_cover.jpg")):
-    img(s, "nike_cover.jpg", Inches(8.6), Inches(1.7), h=Inches(4.6), folder=PH)
+if os.path.exists(os.path.join(PH, "nike_product.jpg")):
+    pic = img(s, "nike_product.jpg", Inches(8.6), Inches(1.7), h=Inches(4.3), folder=PH)
+    pic.line.color.rgb = RGBColor(0xD9, 0xD9, 0xD9)
 else:
-    rect(s, Inches(8.6), Inches(1.7), Inches(4.2), Inches(4.6), PALE)
-    text(s, Inches(8.8), Inches(3.6), Inches(3.8), Inches(1), "[Add your own photo of a Pegasus or Vegam Run]", 14, False, GREY, PP_ALIGN.CENTER)
+    card(s, Inches(8.6), Inches(1.7), Inches(4.2), Inches(4.3))
+    text(s, Inches(8.85), Inches(1.85), Inches(3.8), Inches(0.35), "Product classification", 15, True, ACC)
+    bullets(s, Inches(8.85), Inches(2.3), Inches(3.8), Inches(3.6), [
+        "Shopping good|buyers compare fit, cushioning and price",
+        "Specialty good|for serious runners loyal to a model",
+        "Core product|Pegasus 42, Nike's everyday trainer since 1983",
+        "New entry|Vegam Run, designed for India (Nov 2026)"], size=13, gap=6)
 text(s, Inches(0.6), Inches(5.0), Inches(7.6), Inches(1.4), "Shopping good for most buyers; specialty good for serious runners. Source: Nike India product pages; Open Magazine (2026a).", 12, False, GREY)
 
 # 4 Industry
@@ -166,7 +202,7 @@ items = [("P", "Political", "Fit India, Khelo India; Make in India"), ("E", "Eco
          ("E", "Environmental", "Heat, monsoon, poor roads; sustainability"), ("L", "Legal", "BIS footwear QCO (Jul 2027); anti-counterfeit cases")]
 for i, (l, h, d) in enumerate(items):
     x = Inches(0.6 + (i % 3) * 4.15); y = Inches(1.7 + (i // 3) * 2.5)
-    rect(s, x, y, Inches(3.95), Inches(2.25), PALE)
+    card(s, x, y, Inches(3.95), Inches(2.25))
     text(s, x + Inches(0.2), y + Inches(0.1), Inches(1), Inches(0.8), l, 40, True, ACC)
     text(s, x + Inches(1.0), y + Inches(0.3), Inches(2.8), Inches(0.5), h, 18, True, INK)
     text(s, x + Inches(0.2), y + Inches(1.0), Inches(3.6), Inches(1.2), d, 14, False, INK)
@@ -189,7 +225,7 @@ quad = [("Demographic", "18-40; men + fast-growing women; ISEC A1-B; students, p
         ("Behavioural", "Usage rate; loyalty (Nike-loyal vs switchers); race-season occasions; benefits sought; user status")]
 for i, (h, d) in enumerate(quad):
     x = Inches(0.6 + (i % 2) * 6.2); y = Inches(1.7 + (i // 2) * 2.55)
-    rect(s, x, y, Inches(5.95), Inches(2.3), PALE)
+    card(s, x, y, Inches(5.95), Inches(2.3))
     rect(s, x, y, Inches(0.12), Inches(2.3), ACC)
     text(s, x + Inches(0.35), y + Inches(0.15), Inches(5.4), Inches(0.5), h, 20, True, INK)
     text(s, x + Inches(0.35), y + Inches(0.75), Inches(5.4), Inches(1.5), d, 15, False, INK)
@@ -210,8 +246,9 @@ bullets(s, Inches(0.6), Inches(5.4), Inches(12), Inches(1.4), [
 # 10 Positioning
 s = slide("Positioning: POPs and PODs", "Positioning",
           "The positioning statement follows the Session 11 template. Cushioning and durability are points of parity. Innovation, aspiration and community are points of difference. Value for money is the gap.")
-rect(s, Inches(0.6), Inches(1.6), Inches(12.1), Inches(1.3), PALE)
-text(s, Inches(0.85), Inches(1.7), Inches(11.6), Inches(1.1), "\"For urban Indian runners who take their running seriously, Nike Running is the performance running brand that helps you run further and faster than you thought you could, because its shoes are built on the innovations elite athletes race in.\"", 15, False, BLUE)
+rect(s, Inches(0.6), Inches(1.6), Inches(12.1), Inches(1.3), ACC)
+text(s, Inches(0.85), Inches(1.62), Inches(11.6), Inches(0.3), "POSITIONING STATEMENT (FACULTY TEMPLATE)", 10, True, WHITE)
+text(s, Inches(0.85), Inches(1.9), Inches(11.6), Inches(1.0), "\"For urban Indian runners who take their running seriously, Nike Running is the performance running brand that helps you run further and faster than you thought you could, because its shoes are built on the innovations elite athletes race in.\"", 14, False, WHITE)
 table(s, Inches(0.6), Inches(3.2), Inches(12.1), ["Attribute", "Type", "Desirable", "Deliverable", "Differentiating"], [
     ["Comfortable cushioning", "POP", "Yes", "Yes", "No"], ["Elite innovation (ZoomX, super shoes)", "POD", "Yes", "Yes", "Yes"],
     ["Brand aspiration (Swoosh, athletes)", "POD", "Yes", "Yes", "Yes"], ["Running community (NRC, After Dark)", "POD", "Yes", "Partly", "Yes where present"],
@@ -240,13 +277,22 @@ bullets(s, Inches(0.6), Inches(4.9), Inches(12), Inches(1.6), [
 # 13 Branding & communication
 s = slide("Branding and communication", "Branding & IMC",
           "Brand equity in India is ahead of sales. Cricket and global films build awareness; community events like After Dark build running loyalty but are too small. I'd localise Why Do It for beginners and add an Indian running ambassador.")
-table(s, Inches(0.6), Inches(1.6), Inches(12.1), ["Campaign", "Audience", "Assessment"], [
+table(s, Inches(0.6), Inches(1.6), Inches(8.2), ["Campaign", "Audience", "Assessment"], [
     ["Winning Isn't for Everyone (2024)", "Competitive runners", "Strong for serious runners; can alienate beginners"],
     ["After Dark Tour Mumbai (May 2025)", "Women runners", "Very effective, but limited scale"],
     ["NorBlack NorWhite (Jun 2025)", "Young style-led women", "Local relevance; lifestyle more than running"],
     ["Why Do It? (Sep 2025)", "Gen Z", "Right message for beginners; India adaptation missing"],
     ["Shubman Gill: Nike Mind (2026)", "Cricket fans", "High reach, low running relevance"],
-    ["Vegam Run launch (Nov 2026)", "New runners", "Right message; depends on reviews and trial"]], size=13, col_w=[3.8, 2.6, 5.7], row_h=0.58)
+    ["Vegam Run launch (Nov 2026)", "New runners", "Right message; depends on reviews and trial"]], size=11.5, col_w=[3.0, 1.8, 3.4], row_h=0.62)
+if os.path.exists(os.path.join(PH, "cover.jpg")):
+    pic = img(s, "cover.jpg", Inches(9.05), Inches(1.6), w=Inches(3.85), folder=PH)
+    pic.line.color.rgb = RGBColor(0xD9, 0xD9, 0xD9)
+    text(s, Inches(9.05), Inches(3.82), Inches(3.85), Inches(0.3), "Nike 'Just Do It' running creative \u00b7 \u00a9 NIKE, Inc.", 8.5, False, GREY, PP_ALIGN.CENTER)
+    card(s, Inches(9.05), Inches(4.3), Inches(3.85), Inches(2.3))
+    text(s, Inches(9.25), Inches(4.4), Inches(3.5), Inches(0.35), "Verdict", 15, True, ACC)
+    bullets(s, Inches(9.25), Inches(4.8), Inches(3.5), Inches(1.8), [
+        "Strong salience and aspiration", "Performance-first tone suits serious runners",
+        "Gap: little India-specific running message"], size=12, gap=3)
 
 # 14 Pricing
 s = slide("Pricing: premium ladder with a new entry point", "Pricing",
@@ -291,13 +337,13 @@ text(s, Inches(0.6), Inches(6.3), Inches(12), Inches(0.5), "Findings will be add
 # 18 SWOT
 s = slide("SWOT analysis", "SWOT",
           "Strengths are brand and innovation. Weaknesses are India sales and store reach. Opportunities are the running boom, tier-2 and women runners. Threats are ASICS, Decathlon, GST and counterfeits.")
-sw = [("STRENGTHS", BLUE, ["Strongest sports brand", "Running innovation leadership", "Global running momentum", "NRC app, After Dark Tour"]),
-      ("WEAKNESSES", GREY, ["India sales behind adidas, Puma", "Reduced store network", "Thin range below Rs 4,000", "Little India running communication"]),
-      ("OPPORTUNITIES", RGBColor(0x3A, 0x8F, 0x85), ["Running boom: 69,000+ at TMM 2026", "Tier-2 and women runners", "Vegam Run wider rollout 2027", "Comfort / Vomero demand"]),
+sw = [("STRENGTHS", RGBColor(0x2E, 0x6B, 0x4F), ["Strongest sports brand", "Running innovation leadership", "Global running momentum", "NRC app, After Dark Tour"]),
+      ("WEAKNESSES", RGBColor(0xA2, 0x3B, 0x2A), ["India sales behind adidas, Puma", "Reduced store network", "Thin range below Rs 4,000", "Little India running communication"]),
+      ("OPPORTUNITIES", RGBColor(0x2F, 0x5D, 0x7C), ["Running boom: 69,000+ at TMM 2026", "Tier-2 and women runners", "Vegam Run wider rollout 2027", "Comfort / Vomero demand"]),
       ("THREATS", ACC, ["ASICS aims for #1 premium by 2029", "Decathlon Kiprun value", "GST 18% above Rs 2,500", "Counterfeits, discounting"])]
 for i, (h, col, its) in enumerate(sw):
     x = Inches(0.6 + (i % 2) * 6.2); y = Inches(1.6 + (i // 2) * 2.65)
-    rect(s, x, y, Inches(5.95), Inches(2.45), PALE)
+    card(s, x, y, Inches(5.95), Inches(2.45))
     rect(s, x, y, Inches(5.95), Inches(0.5), col)
     text(s, x + Inches(0.2), y + Inches(0.06), Inches(5.5), Inches(0.4), h, 16, True, WHITE)
     bullets(s, x + Inches(0.2), y + Inches(0.6), Inches(5.6), Inches(1.8), its, size=14, gap=2)
@@ -312,7 +358,7 @@ for i, (h, d) in enumerate(recs):
     y = Inches(1.65 + i * 1.25)
     rect(s, Inches(0.6), y, Inches(2.4), Inches(1.05), INK)
     text(s, Inches(0.6), y, Inches(2.4), Inches(1.05), h, 20, True, WHITE, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    rect(s, Inches(3.0), y, Inches(9.7), Inches(1.05), PALE)
+    card(s, Inches(3.0), y, Inches(9.7), Inches(1.05))
     text(s, Inches(3.25), y, Inches(9.3), Inches(1.05), d, 16, False, INK, anchor=MSO_ANCHOR.MIDDLE)
 
 # 20 Marketing plan
@@ -353,6 +399,17 @@ refs = ["Nike, Inc. (2026a). Nike Vegam Run is built for India's next generation
         "IMARC Group. (2026). India athletic footwear market.",
         "LawBeat. (2024). Nike wins trademark suit against counterfeit shoes."]
 bullets(s, Inches(0.6), Inches(1.6), Inches(12.1), Inches(5.2), refs, size=13, gap=3)
+
+# 23 Thank you
+N[0] += 1
+s = prs.slides.add_slide(BLANK)
+rect(s, 0, 0, prs.slide_width, prs.slide_height, ACC)
+rect(s, 0, 0, prs.slide_width, Inches(0.3), DARK)
+text(s, Inches(0.9), Inches(2.6), Inches(11), Inches(1.0), "Thank you", 54, True, WHITE)
+text(s, Inches(0.9), Inches(3.7), Inches(11.5), Inches(0.6), "Nike's next growth in India: keep the premium core, recruit new runners, and win them through community and trust.", 18, False, WHITE)
+text(s, Inches(0.9), Inches(5.6), Inches(8), Inches(0.4), "Samarth Kamat  \u00b7  B2026098", 15, True, WHITE)
+text(s, Inches(0.9), Inches(6.0), Inches(8), Inches(0.4), "Questions welcome", 13, False, WHITE)
+s.notes_slide.notes_text_frame.text = "Thank you. I'm happy to take questions."
 
 out = os.path.join(ROOT, "Nike_Running_Presentation.pptx")
 prs.save(out)

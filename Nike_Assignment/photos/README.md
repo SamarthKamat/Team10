@@ -1,12 +1,12 @@
 # Photos for the report and slides
 
-Put your own photos here with these exact names, then run `bash build/build_all.sh`.
-Any photo that is missing is simply left out (no blank box).
+Put photos here with these exact names, then run `bash build/build_all.sh`.
+A missing photo is simply left out (no blank box), so you can add them one at a time.
 
-| File name | What to photograph | Where it appears |
+| File name | What it shows | Where it appears |
 |---|---|---|
-| `nike_cover.jpg` | A Nike Pegasus or Vegam Run shoe (portrait) | Report cover, Section 1.3, slide 3 |
-| `nike_campaign.jpg` | A Nike running campaign poster or store window in India | Section 8.3 |
-| `nike_shelf.jpg` | A multi-brand store's running wall showing Nike next to rivals | Section 9.3 |
+| `cover.jpg` | Nike 'Just Do It' running creative (already added) | Report cover; Section 8.3 (campaigns); slide 1 (cover); slide 13 (branding) |
+| `nike_product.jpg` | A Nike Pegasus 42 or Vegam Run shoe (product shot) | Section 1.3 (the product); slide 3 (product) |
+| `nike_shelf.jpg` | A store's running-shoe wall showing Nike next to rivals | Section 9.3 (retail availability) |
 
-Your own photos count as primary evidence and avoid copyright problems.
+Your own store photos count as primary evidence. Brand creatives are credited as "(c) NIKE, Inc., reproduced for academic analysis only".

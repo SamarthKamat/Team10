@@ -101,7 +101,7 @@ S8 = [
         ["Born to Beat the Odds (2026) [[born_odds]]", "Self-belief of young Indian athletes", "Youth and parents", "Installations in Mumbai, films", "Emotional and local; grassroots appeal"],
         ["Vegam Run launch (Nov 2026) [[nike_vegam]]", "A shoe built for India's next generation of runners", "New and young runners", "Flipkart, select stores, PR", "Right message; success depends on reviews and trial"],
     ], "Source: As cited in each row. Effectiveness is the author's assessment.", [1.6, 1.3, 1.2, 1.3, 1.6]),
-    ("photo", "nike_campaign.jpg", "Nike running campaign or store window in India (student's own photograph)"),
+    ("photo", "cover.jpg", "Nike 'Just Do It' running creative: 'Don't be the fastest runner in the world. Be the fastest runner in history.'", "Source: Nike, Inc. campaign creative; reproduced for academic analysis only."),
     ("h2", "8.4 IMC elements"),
     ("table", "Integrated marketing communications mix", ["Tool", "What Nike does in India", "Gap / opportunity"], [
         ["Advertising (TV, digital, OOH)", "Mostly global films adapted; cricket-led", "Little India-specific running advertising"],
@@ -144,7 +144,7 @@ S9 = [
     ], "Source: Author's analysis of general industry practice (not Nike-specific data).", [1.3, 1.9, 1.9, 1.9]),
     ("h2", "9.3 Retail availability, shelf placement and geographic reach"),
     ("p", "In mono-brand stores, running shoes typically sit on a dedicated wall by sub-line (Pegasus, Vomero, race). In multi-brand stores Nike competes side by side with ASICS, adidas, Puma and Skechers, and staff advice often decides the sale. This is general retail practice and will be checked through the store-visit sheet in the Interview Toolkit."),
-    ("photo", "nike_shelf.jpg", "Running-shoe wall in a multi-brand store showing Nike next to competitors (student's own photograph)"),
+    ("photo", "nike_shelf.jpg", "Running-shoe wall in a multi-brand store showing Nike next to competitors", "Source: Author's own photograph."),
     ("h2", "9.4 Distribution challenges"),
     ("ul", [
         "**Thin physical network** after store cuts, especially in tier-2 cities [[outlook_nike]].",

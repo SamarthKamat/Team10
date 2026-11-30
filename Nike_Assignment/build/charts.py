@@ -8,8 +8,8 @@ from matplotlib.patches import FancyBboxPatch
 OUT = os.path.join(os.path.dirname(__file__), "charts")
 os.makedirs(OUT, exist_ok=True)
 
-INK = "#1A1A1A"
-ACCENT = "#E4572E"
+INK = "#222222"
+ACCENT = "#D9621B"
 GREY = "#8C8C8C"
 LIGHT = "#D9D9D9"
 BLUE = "#2F5D7C"
@@ -99,7 +99,7 @@ def perceptual(data=PERCEPTUAL, name="perceptual"):
         ax.annotate(b, (p, c), xytext=(7, 6), textcoords="offset points", fontsize=8.8)
     ax.axhline(6, color=LIGHT, lw=1)
     ax.axvline(8000, color=LIGHT, lw=1)
-    ax.add_patch(FancyBboxPatch((1200, 6.3), 5600, 3.3, boxstyle="round,pad=0.1", fc="#FBE3DA", ec="none", zorder=0))
+    ax.add_patch(FancyBboxPatch((1200, 6.3), 5600, 3.3, boxstyle="round,pad=0.1", fc="#FFF4EC", ec="none", zorder=0))
     ax.text(1500, 9.3, "Open space:\naffordable + credible", fontsize=8.5, color=ACCENT, fontweight="bold", va="top")
     ax.set_xlim(0, 18500)
     ax.set_ylim(2, 10)
