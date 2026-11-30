@@ -71,7 +71,7 @@ def make_cover_bg():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "cover_bg.png")
     W, H = 2480, 3508
     im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im)
-    dark, orange = (0x1F, 0x1F, 0x1F), (0xD9, 0x62, 0x1B)
+    dark, orange = (0x00, 0x00, 0x00), (0xEA, 0x55, 0x3B)
     d.rectangle([0, 0, W, 118], fill=dark); d.rectangle([0, 118, W, 132], fill=orange)
     d.rectangle([0, H - 170, W, H - 156], fill=orange); d.rectangle([0, H - 156, W, H], fill=dark)
     try:
@@ -143,7 +143,7 @@ class Builder:
                     self.figures.append((f"Figure {self.fn}: {b[2]}", anchor))
                     source(doc, b[3] if len(b) > 3 else "Source: Author's own photograph.", center=True)
             elif kind == "box":
-                fill, col = (D.HEX_PALE, D.BLUE) if b[1].startswith("Note") else (D.HEX_PALE_ACC, D.ACCENT)
+                fill, col = (D.HEX_PALE_GREEN, D.GREEN) if b[1].startswith("Note") else (D.HEX_PALE_ACC, D.ACCENT)
                 D.box(doc, b[1], b[2], REFS, fill=fill, title_color=col)
             elif kind == "swot":
                 self.swot(b[1])
@@ -160,8 +160,8 @@ class Builder:
         t = doc.add_table(rows=2, cols=2)
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
-        fills = {"Strengths": ("2E6B4F", "EAF4EE"), "Weaknesses": ("A23B2A", "FBEAE7"),
-                 "Opportunities": ("2F5D7C", "E8F0F6"), "Threats": ("D9621B", "FFF1E6")}
+        fills = {"Strengths": ("005147", "E6F0EE"), "Weaknesses": ("BA2B2B", "F8E6E6"),
+                 "Opportunities": ("EA553B", "FDF0ED"), "Threats": ("000000", "EFEFEF")}
         for idx, key in enumerate(["Strengths", "Weaknesses", "Opportunities", "Threats"]):
             c = t.rows[idx // 2].cells[idx % 2]
             c.width = Cm(8.2)
@@ -199,7 +199,7 @@ class Builder:
         D.table_borders(t, color="FFFFFF", size=6)
         for i, (lab, txt) in enumerate((("BRIEF REQUIREMENT", brief), ("CONCEPTS APPLIED", concepts))):
             a, b = t.rows[i].cells
-            D.shade(a, D.HEX_INK); D.shade(b, D.HEX_PALE)
+            D.shade(a, D.HEX_GREEN); D.shade(b, D.HEX_PALE)
             D.cell_margins(a, 70, 70, 110, 110); D.cell_margins(b, 70, 70, 110, 110)
             D.cell_text(a, lab, bold=True, size=7.5, color=RGBColor(255, 255, 255))
             D.cell_text(b, txt, size=9)
@@ -335,12 +335,12 @@ class Builder:
         t = doc.add_table(rows=1, cols=4); t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
         for i, (big, small) in enumerate(A.EXEC_FIGURES):
-            c = t.rows[0].cells[i]; c.width = Cm(4.1); D.shade(c, D.HEX_INK); D.cell_margins(c, 140, 140, 120, 120)
+            c = t.rows[0].cells[i]; c.width = Cm(4.1); D.shade(c, D.HEX_GREEN); D.cell_margins(c, 140, 140, 120, 120)
             q = c.paragraphs[0]
             r = q.add_run(big); r.bold = True; r.font.size = Pt(17); r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
             q = c.add_paragraph()
             plain = re.sub(r"\[\[([^\]]+)\]\]", lambda m: "(" + "; ".join(REFS[k.strip()][0] for k in m.group(1).split(";")) + ")", small)
-            r = q.add_run(plain); r.font.size = Pt(7.5); r.font.color.rgb = RGBColor(0xF3, 0xD9, 0xC6)
+            r = q.add_run(plain); r.font.size = Pt(7.5); r.font.color.rgb = RGBColor(0xCF, 0xE3, 0xDF)
         D.fix_widths(t, [4.1] * 4)
         D.para(doc, "", after=4)
         for t_ in A.EXEC_SUMMARY:

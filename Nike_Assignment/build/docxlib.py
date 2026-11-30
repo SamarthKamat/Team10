@@ -9,14 +9,18 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, Cm, RGBColor, Inches
 
-INK = RGBColor(0x22, 0x22, 0x22)
-DARK = RGBColor(0x1F, 0x1F, 0x1F)
-ACCENT = RGBColor(0xD9, 0x62, 0x1B)
-BLUE = RGBColor(0x22, 0x22, 0x22)
+INK = RGBColor(0x11, 0x11, 0x11)
+DARK = RGBColor(0x00, 0x00, 0x00)
+GREEN = RGBColor(0x00, 0x51, 0x47)
+RED = RGBColor(0xBA, 0x2B, 0x2B)
+ACCENT = RGBColor(0xEA, 0x55, 0x3B)
+BLUE = RGBColor(0x00, 0x51, 0x47)
 GREY = RGBColor(0x6B, 0x6B, 0x6B)
-LINK = RGBColor(0xC0, 0x56, 0x15)
-HEX_INK, HEX_ACCENT, HEX_BLUE = "1F1F1F", "D9621B", "222222"
-HEX_PALE, HEX_PALE_ACC, HEX_ROW = "FFF4EC", "FFF4EC", "FFFAF6"
+LINK = RGBColor(0xBA, 0x2B, 0x2B)
+HEX_INK, HEX_ACCENT, HEX_BLUE = "000000", "EA553B", "005147"
+HEX_GREEN, HEX_RED = "005147", "BA2B2B"
+HEX_PALE, HEX_PALE_ACC, HEX_ROW = "FDF0ED", "FDF0ED", "FFF8F6"
+HEX_PALE_GREEN = "E6F0EE"
 FONT = "Calibri"
 
 _bm_id = [100]
@@ -295,7 +299,7 @@ def _row_rules(t):
     tblPr = t._tbl.tblPr
     b = OxmlElement("w:tblBorders")
     for e, val, sz, col in (("top", "nil", 0, ""), ("left", "nil", 0, ""), ("right", "nil", 0, ""),
-                            ("bottom", "single", 12, HEX_INK), ("insideH", "single", 4, "E3D5CA"), ("insideV", "nil", 0, "")):
+                            ("bottom", "single", 12, HEX_INK), ("insideH", "single", 4, "F0D2CB"), ("insideV", "nil", 0, "")):
         el = OxmlElement(f"w:{e}"); el.set(qn("w:val"), val)
         if val != "nil":
             el.set(qn("w:sz"), str(sz)); el.set(qn("w:color"), col)

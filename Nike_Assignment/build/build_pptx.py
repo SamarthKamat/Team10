@@ -11,11 +11,12 @@ import viva_data as V
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "charts")
 PH = os.path.join(ROOT, "photos")
-INK = RGBColor(0x22, 0x22, 0x22); ACC = RGBColor(0xD9, 0x62, 0x1B); GREY = RGBColor(0x6B, 0x6B, 0x6B)
-DARK = RGBColor(0x1F, 0x1F, 0x1F)
+INK = RGBColor(0x11, 0x11, 0x11); ACC = RGBColor(0xEA, 0x55, 0x3B); GREY = RGBColor(0x6B, 0x6B, 0x6B)
+DARK = RGBColor(0x00, 0x00, 0x00)
+GREEN = RGBColor(0x00, 0x51, 0x47); RED = RGBColor(0xBA, 0x2B, 0x2B)
 LOGO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "gim_logo.png")
 FOOT = "Nike \u00b7 Marketing Management \u00b7 Samarth Kamat (B2026098) \u00b7 GIM PGDM-BDA 2026\u201327"
-PALE = RGBColor(0xFF, 0xF4, 0xEC); WHITE = RGBColor(255, 255, 255); BLUE = RGBColor(0x2F, 0x5D, 0x7C)
+PALE = RGBColor(0xFD, 0xF0, 0xED); WHITE = RGBColor(255, 255, 255); BLUE = RGBColor(0x00, 0x51, 0x47)
 FONT = "Calibri"
 
 prs = Presentation()
@@ -28,7 +29,7 @@ def rect(s, x, y, w, h, fill, line=False, shadow=False):
     r = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, x, y, w, h)
     r.fill.solid(); r.fill.fore_color.rgb = fill
     if line:
-        r.line.color.rgb = RGBColor(0xE8, 0xD3, 0xC2); r.line.width = Pt(0.75)
+        r.line.color.rgb = RGBColor(0xF0, 0xD2, 0xCB); r.line.width = Pt(0.75)
     else:
         r.line.fill.background()
     if not shadow:
@@ -337,10 +338,10 @@ text(s, Inches(0.6), Inches(6.3), Inches(12), Inches(0.5), "Findings will be add
 # 18 SWOT
 s = slide("SWOT analysis", "SWOT",
           "Strengths are brand and innovation. Weaknesses are India sales and store reach. Opportunities are the running boom, tier-2 and women runners. Threats are ASICS, Decathlon, GST and counterfeits.")
-sw = [("STRENGTHS", RGBColor(0x2E, 0x6B, 0x4F), ["Strongest sports brand", "Running innovation leadership", "Global running momentum", "NRC app, After Dark Tour"]),
-      ("WEAKNESSES", RGBColor(0xA2, 0x3B, 0x2A), ["India sales behind adidas, Puma", "Reduced store network", "Thin range below Rs 4,000", "Little India running communication"]),
-      ("OPPORTUNITIES", RGBColor(0x2F, 0x5D, 0x7C), ["Running boom: 69,000+ at TMM 2026", "Tier-2 and women runners", "Vegam Run wider rollout 2027", "Comfort / Vomero demand"]),
-      ("THREATS", ACC, ["ASICS aims for #1 premium by 2029", "Decathlon Kiprun value", "GST 18% above Rs 2,500", "Counterfeits, discounting"])]
+sw = [("STRENGTHS", GREEN, ["Strongest sports brand", "Running innovation leadership", "Global running momentum", "NRC app, After Dark Tour"]),
+      ("WEAKNESSES", RED, ["India sales behind adidas, Puma", "Reduced store network", "Thin range below Rs 4,000", "Little India running communication"]),
+      ("OPPORTUNITIES", ACC, ["Running boom: 69,000+ at TMM 2026", "Tier-2 and women runners", "Vegam Run wider rollout 2027", "Comfort / Vomero demand"]),
+      ("THREATS", DARK, ["ASICS aims for #1 premium by 2029", "Decathlon Kiprun value", "GST 18% above Rs 2,500", "Counterfeits, discounting"])]
 for i, (h, col, its) in enumerate(sw):
     x = Inches(0.6 + (i % 2) * 6.2); y = Inches(1.6 + (i // 2) * 2.65)
     card(s, x, y, Inches(5.95), Inches(2.45))
