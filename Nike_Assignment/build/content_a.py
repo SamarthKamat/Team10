@@ -96,6 +96,13 @@ S1 = [
     ("photo", "nike_product.jpg", "Nike Pegasus 42 road-running shoe", "Source: Author's own photograph."),
     ("h2", "1.4 Brand identity, purpose and personality"),
     ("p", "Nike's stated mission is \"to bring inspiration and innovation to every athlete in the world\", with the line \"if you have a body, you are an athlete\" [[nike_about]]. The brand identity rests on three assets: the **Swoosh**, the **\"Just Do It\"** line (revived for a new generation as **\"Why Do It?\"** in September 2025 [[nike_whydoit]]) and its **athletes**. Using Aaker's brand-personality dimensions, Nike scores highest on **excitement** (daring, spirited) and **competence** (winning, reliable), with a strong edge of **ruggedness**."),
+    ("ad", "poster_no_finish_line.jpg", "Nike 'There Is No Finish Line' print advertisement (1977)",
+     "Source: John Brown & Partners for Nike, 1977, held by [[cooper_nfl]]; reproduced for academic analysis only.", [
+        ("Message", "Running is a personal, never-ending pursuit: \"beating yourself is a never ending commitment\". The product is barely shown; the feeling is sold."),
+        ("Target audience", "Serious, self-motivated runners during the 1970s US running boom."),
+        ("Course concept", "Emotional value and brand purpose: Nike sells the idea of being a runner, not the shoe. Nike revived the line in its 'Never Done' series [[nike_neverdone]]."),
+        ("Relevance to India", "India's current running boom resembles that 1970s wave. The same 'no finish line' idea fits India's club and marathon runners today."),
+     ]),
     ("h2", "1.5 Target consumers and geographic presence"),
     ("p", "In India, Nike Running has historically targeted urban, higher-income runners and aspirational sneaker buyers in the metros. Partner stores and the Nykaa-run nike.com reach most of the country, but physical presence is concentrated in tier-1 cities [[nike_in_care;nike_in_changes]]. Vegam Run's launch on Flipkart signals a deliberate push towards younger and tier-2 buyers [[open_vegam]]."),
     ("box", "Key takeaways: Section 1", [

@@ -9,17 +9,19 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Pt, Cm, RGBColor, Inches
 
-INK = RGBColor(0x11, 0x11, 0x11)
-DARK = RGBColor(0x00, 0x00, 0x00)
+INK = RGBColor(0x1A, 0x1A, 0x1A)
+DARK = RGBColor(0x0F, 0x22, 0x40)
 GREEN = RGBColor(0x00, 0x51, 0x47)
 RED = RGBColor(0xBA, 0x2B, 0x2B)
-ACCENT = RGBColor(0xEA, 0x55, 0x3B)
-BLUE = RGBColor(0x00, 0x51, 0x47)
+ACCENT = RGBColor(0x1F, 0x3A, 0x5F)
+STEEL = RGBColor(0x4A, 0x6A, 0x93)
+BLUE = RGBColor(0x1F, 0x3A, 0x5F)
 GREY = RGBColor(0x6B, 0x6B, 0x6B)
-LINK = RGBColor(0xBA, 0x2B, 0x2B)
-HEX_INK, HEX_ACCENT, HEX_BLUE = "000000", "EA553B", "005147"
+LINK = RGBColor(0x2B, 0x5C, 0x9A)
+HEX_INK, HEX_ACCENT, HEX_BLUE = "0F2240", "1F3A5F", "1F3A5F"
+HEX_STEEL = "4A6A93"
 HEX_GREEN, HEX_RED = "005147", "BA2B2B"
-HEX_PALE, HEX_PALE_ACC, HEX_ROW = "FDF0ED", "FDF0ED", "FFF8F6"
+HEX_PALE, HEX_PALE_ACC, HEX_ROW = "EEF2F8", "EEF2F8", "F7F9FC"
 HEX_PALE_GREEN = "E6F0EE"
 FONT = "Calibri"
 
@@ -35,12 +37,12 @@ def new_document(header_text=None):
     st = doc.styles
     n = st["Normal"]
     n.font.name = FONT
-    n.font.size = Pt(10.5)
+    n.font.size = Pt(11)
     n.element.rPr.rFonts.set(qn("w:eastAsia"), FONT)
     n.paragraph_format.space_after = Pt(6)
     n.paragraph_format.line_spacing = 1.15
-    for name, size, color, before, after in [("Heading 1", 22, INK, 4, 10), ("Heading 2", 13, INK, 16, 7),
-                                             ("Heading 3", 11.5, INK, 10, 3), ("Title", 30, INK, 0, 6)]:
+    for name, size, color, before, after in [("Heading 1", 22, DARK, 4, 10), ("Heading 2", 14, DARK, 16, 7),
+                                             ("Heading 3", 12, ACCENT, 10, 3), ("Title", 30, INK, 0, 6)]:
         s = st[name]
         s.font.name = FONT
         s.font.size = Pt(size)
@@ -68,7 +70,7 @@ def new_document(header_text=None):
     h2.paragraph_format.left_indent = Cm(0.35)
     for lst in ("List Bullet", "List Number"):
         st[lst].font.name = FONT
-        st[lst].font.size = Pt(10.5)
+        st[lst].font.size = Pt(11)
         st[lst].paragraph_format.space_after = Pt(3)
     if header_text:
         set_header_footer(sec, header_text)
@@ -264,8 +266,10 @@ def cell_text(cell, text, refs=None, bold=False, size=9, color=None, align=None)
     return p
 
 
-def table(doc, headers, rows, refs=None, widths=None, size=8.8, header_fill=HEX_INK, total_width_cm=16.4,
+def table(doc, headers, rows, refs=None, widths=None, size=None, header_fill=HEX_INK, total_width_cm=16.4,
           zebra=True, first_col_bold=True):
+    if size is None:
+        size = 10 if len(headers) <= 4 else (9.5 if len(headers) == 5 else 9)
     t = doc.add_table(rows=1 + len(rows), cols=len(headers))
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     t.autofit = False
@@ -299,7 +303,7 @@ def _row_rules(t):
     tblPr = t._tbl.tblPr
     b = OxmlElement("w:tblBorders")
     for e, val, sz, col in (("top", "nil", 0, ""), ("left", "nil", 0, ""), ("right", "nil", 0, ""),
-                            ("bottom", "single", 12, HEX_INK), ("insideH", "single", 4, "F0D2CB"), ("insideV", "nil", 0, "")):
+                            ("bottom", "single", 12, HEX_INK), ("insideH", "single", 4, "D3DCE8"), ("insideV", "nil", 0, "")):
         el = OxmlElement(f"w:{e}"); el.set(qn("w:val"), val)
         if val != "nil":
             el.set(qn("w:sz"), str(sz)); el.set(qn("w:color"), col)
@@ -319,7 +323,7 @@ def fix_widths(t, wcm):
         col.width = Cm(wcm[i])
 
 
-def box(doc, title, items, refs=None, fill=HEX_PALE_ACC, title_color=ACCENT, numbered=False, size=9.5, width_cm=16.4):
+def box(doc, title, items, refs=None, fill=HEX_PALE_ACC, title_color=ACCENT, numbered=False, size=10.5, width_cm=16.4):
     t = doc.add_table(rows=1, cols=1)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     table_borders(t, inside=False, outer=False)

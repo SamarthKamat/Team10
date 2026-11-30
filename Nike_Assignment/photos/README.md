@@ -1,12 +1,15 @@
-# Photos for the report and slides
+# Photos and posters
 
-Put photos here with these exact names, then run `bash build/build_all.sh`.
-A missing photo is simply left out (no blank box), so you can add them one at a time.
+Each image is used **once per document**, in the section it fits best. A missing file is simply left out.
 
-| File name | What it shows | Where it appears |
-|---|---|---|
-| `cover.jpg` | Nike 'Just Do It' running creative (already added) | Report cover; Section 8.3 (campaigns); slide 1 (cover); slide 13 (branding) |
-| `nike_product.jpg` | A Nike Pegasus 42 or Vegam Run shoe (product shot) | Section 1.3 (the product); slide 3 (product) |
-| `nike_shelf.jpg` | A store's running-shoe wall showing Nike next to rivals | Section 9.3 (retail availability) |
+| File | What it shows | Report | Slides |
+|---|---|---|---|
+| `cover.jpg` | Nike 'Just Do It' creative ("fastest runner in history") | Cover | Slide 1 (cover) |
+| `poster_no_finish_line.jpg` | 'There Is No Finish Line' print ad (1977) | 1.4 Brand identity (ad analysis) | Slide 2 (company) |
+| `poster_find_your_fast.jpg` | 'Find Your Fast / Runners Helping Runners' | 6.1 Positioning (ad analysis) | Slide 10 (positioning) |
+| `poster_breaking2.jpg` | #Breaking2, Zoom Vaporfly Elite (2017) | 7.4 Product differentiation (ad analysis) | Slide 12 (product strategy) |
+| `poster_own_your_slow.jpg` | NRC Guided Run 'First Run' poster | 8.3 Campaigns (ad analysis) | Slide 13 (branding) |
+| `nike_product.jpg` | Your own product photo (Pegasus / Vegam Run), not yet supplied | 1.3 The product | Slide 3 |
+| `nike_shelf.jpg` | Your own store-shelf photo, not yet supplied | 9.3 Retail availability | - |
 
-Your own store photos count as primary evidence. Brand creatives are credited as "(c) NIKE, Inc., reproduced for academic analysis only".
+New posters: add the file here, then tell Claude where it fits so it is placed once, in the right section.

@@ -6,6 +6,13 @@ S6 = [
     ("p", "Nike positions its running shoes on **innovation that helps every runner go further**, backed by elite athletes and records. Using the Session 11 template (target, frame of reference, point of difference, reason to believe), Nike Running's current positioning in India can be written as:"),
     ("quote", "For urban Indian runners who take their running seriously, Nike Running is the performance running brand that helps you run further and faster than you thought you could, because its shoes are built on the innovations (ZoomX, ReactX, Air Zoom) that elite athletes race in."),
     ("p", "This statement works for performance chasers. It is weaker for beginners, who do not identify as \"serious\" and need reassurance rather than speed. The \"Why Do It?\" platform (start, then keep going) is a better fit for that audience [[nike_whydoit]]."),
+    ("ad", "poster_find_your_fast.jpg", "Nike 'Find Your Fast' running creative: 'Runners Helping Runners'",
+     "Source: Nike, Inc. running creative; see also [[nike_findfast]]. Reproduced for academic analysis only.", [
+        ("Message", "Speed is personal (find your own fast), and runners help each other get there. The hero is a ZoomX race shoe."),
+        ("Target audience", "Regular and performance runners who track pace and train for races."),
+        ("Course concept", "Positioning in action: the functional POD (ZoomX innovation) is joined to an emotional and social benefit (belonging to a running community)."),
+        ("Relevance to India", "It matches the positioning statement in 6.1 and the 'NRC City Crews' idea in Section 11: runners recruiting runners."),
+     ]),
     ("h2", "6.2 Points of parity and points of difference"),
     ("table", "POPs and PODs tested against desirable, deliverable and differentiating criteria", ["Attribute", "Type", "Desirable?", "Deliverable?", "Differentiating?"], [
         ["Comfortable cushioning", "Category POP", "Yes", "Yes", "No: every brand claims it"],
@@ -62,6 +69,13 @@ S7 = [
         "**Modification**: Nike updates the Pegasus almost every year (41 to 42). Each update is a product modification that refreshes interest but raises the price (Rs 11,895 to Rs 12,995 in India) [[nike_in_peg41;nike_in_peg42]].",
         "**Localisation**: Vegam Run is the first Nike running shoe designed for Indian conditions and runners. It went from brief to confirmed product in 55 days, against a usual development time of about 18 months [[nike_vegam;sgi_vegam]].",
     ]),
+    ("ad", "poster_breaking2.jpg", "Nike #Breaking2 campaign: the Nike Zoom Vaporfly Elite (2017)",
+     "Source: Nike, Inc. campaign creative [[nike_breaking2]]; reproduced for academic analysis only.", [
+        ("What happened", "On 6 May 2017 at the Monza circuit in Italy, Eliud Kipchoge ran a marathon in 2:00:25 in a custom Vaporfly Elite. It was not an official record because of rotating pacers [[livesci_b2]]."),
+        ("Message", "Innovation can move human limits; the shoe is part of the performance."),
+        ("Course concept", "New product development launched through event marketing; product differentiation; earned media. The attempt was widely judged a marketing win even though it missed two hours [[mdive_b2]]."),
+        ("Relevance to India", "Breaking2 created the 'super shoe' category (Vaporfly, Alphafly) that now drives Nike's race-day range, including the Swooshfly and Apex for everyday runners [[nike_raceday]]."),
+     ]),
     ("h2", "7.5 Product life cycle (PLC)"),
     ("table", "Product life cycle positions", ["Product", "PLC stage", "Evidence", "Marketing priority"], [
         ["Running-shoe category in India", "Growth", "Running growing ~19-20% a year (ASICS estimate) [[fe_asics]]; rising race fields", "Build share and recruit new runners"],
@@ -101,7 +115,13 @@ S8 = [
         ["Born to Beat the Odds (2026) [[born_odds]]", "Self-belief of young Indian athletes", "Youth and parents", "Installations in Mumbai, films", "Emotional and local; grassroots appeal"],
         ["Vegam Run launch (Nov 2026) [[nike_vegam]]", "A shoe built for India's next generation of runners", "New and young runners", "Flipkart, select stores, PR", "Right message; success depends on reviews and trial"],
     ], "Source: As cited in each row. Effectiveness is the author's assessment.", [1.6, 1.3, 1.2, 1.3, 1.6]),
-    ("photo", "cover.jpg", "Nike 'Just Do It' running creative: 'Don't be the fastest runner in the world. Be the fastest runner in history.'", "Source: Nike, Inc. campaign creative; reproduced for academic analysis only."),
+    ("ad", "poster_own_your_slow.jpg", "Nike Run Club Guided Run 'First Run' poster: 'Own your slow before you find your fast'",
+     "Source: Nike Run Club Guided Runs creative [[nike_guided]]; reproduced for academic analysis only.", [
+        ("Message", "Beginners should start slow; there is no shame in it. A tortoise carries the Swoosh."),
+        ("Target audience", "First-time runners using the NRC app's 'First Run' with Coach Chris Bennett [[nike_bennett]]."),
+        ("Course concept", "Tactical targeting through the augmented product (a free app). It lowers the perceived risk for beginners, unlike the performance-first tone of 'Winning Isn't for Everyone'."),
+        ("Relevance to India", "It shows Nike can talk to beginners. Section 11's 'First 5K with Vegam' initiative builds on exactly this tone, localised into Indian languages."),
+     ]),
     ("h2", "8.4 IMC elements"),
     ("table", "Integrated marketing communications mix", ["Tool", "What Nike does in India", "Gap / opportunity"], [
         ["Advertising (TV, digital, OOH)", "Mostly global films adapted; cricket-led", "Little India-specific running advertising"],

@@ -8,16 +8,16 @@ from matplotlib.patches import FancyBboxPatch
 OUT = os.path.join(os.path.dirname(__file__), "charts")
 os.makedirs(OUT, exist_ok=True)
 
-INK = "#000000"
-ACCENT = "#EA553B"
+INK = "#1A1A1A"
+ACCENT = "#1F3A5F"
 GREY = "#8C8C8C"
-LIGHT = "#D9D9D9"
-BLUE = "#005147"
-TEAL = "#BA2B2B"
+LIGHT = "#C9D3E0"
+BLUE = "#7F9CC0"
+TEAL = "#A9A9A9"
 SAND = "#C9A227"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": GREY,
+    "font.family": "Carlito", "font.size": 11, "axes.edgecolor": GREY,
     "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
     "axes.spines.top": False, "axes.spines.right": False,
     "axes.titleweight": "bold", "axes.titlesize": 11,
@@ -67,7 +67,7 @@ def price_ladder():
         ("adidas Adizero EVO SL", 15999, "adidas"), ("ASICS Novablast 6", 15999, "ASICS"),
         ("Nike Pegasus Premium", 19295, "Nike"), ("Kiprun Kipstorm Elite", 19999, "Decathlon"),
     ]
-    colmap = {"Nike": ACCENT, "ASICS": BLUE, "adidas": INK, "Decathlon": TEAL}
+    colmap = {"Nike": ACCENT, "ASICS": BLUE, "adidas": "#555555", "Decathlon": TEAL}
     fig, ax = plt.subplots(figsize=(7.2, 4.4))
     names = [i[0] for i in items]
     ax.barh(names, [i[1] for i in items], color=[colmap[i[2]] for i in items], height=0.6)
@@ -99,7 +99,7 @@ def perceptual(data=PERCEPTUAL, name="perceptual"):
         ax.annotate(b, (p, c), xytext=(7, 6), textcoords="offset points", fontsize=8.8)
     ax.axhline(6, color=LIGHT, lw=1)
     ax.axvline(8000, color=LIGHT, lw=1)
-    ax.add_patch(FancyBboxPatch((1200, 6.3), 5600, 3.3, boxstyle="round,pad=0.1", fc="#FDF0ED", ec="none", zorder=0))
+    ax.add_patch(FancyBboxPatch((1200, 6.3), 5600, 3.3, boxstyle="round,pad=0.1", fc="#EEF2F8", ec="none", zorder=0))
     ax.text(1500, 9.3, "Open space:\naffordable + credible", fontsize=8.5, color=ACCENT, fontweight="bold", va="top")
     ax.set_xlim(0, 18500)
     ax.set_ylim(2, 10)

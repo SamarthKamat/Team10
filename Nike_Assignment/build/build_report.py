@@ -51,17 +51,17 @@ FIG_W = {"timeline": 16, "perceptual": 13, "channels": 15.5, "plc": 14.5, "sourc
 
 def caption(doc, kind, n, cap, center=False):
     p = D.para(doc, "", keep=True, after=3, before=6, align="c" if center else None)
-    r = p.add_run(f"{kind} {n}"); r.bold = True; r.font.color.rgb = D.ACCENT; r.font.size = Pt(9)
-    r = p.add_run("  |  "); r.font.color.rgb = RGBColor(0xBF, 0xBF, 0xBF); r.font.size = Pt(9)
-    r = p.add_run(cap); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.INK
+    r = p.add_run(f"{kind} {n}"); r.bold = True; r.font.color.rgb = D.STEEL; r.font.size = Pt(10)
+    r = p.add_run("  |  "); r.font.color.rgb = RGBColor(0xB8, 0xC4, 0xD4); r.font.size = Pt(10)
+    r = p.add_run(cap); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = D.DARK
     return p
 
 
 def source(doc, text, center=False):
     p = D.para(doc, "", after=9, before=2, align="c" if center else None)
     body = text[len("Source:"):].strip() if text.startswith("Source:") else text
-    r = p.add_run("Source: "); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = D.GREY
-    D.rich(p, body, REFS, size=8, italic=True, color=D.GREY)
+    r = p.add_run("Source: "); r.bold = True; r.font.size = Pt(8.5); r.font.color.rgb = D.GREY
+    D.rich(p, body, REFS, size=8.5, italic=True, color=D.GREY)
     return p
 
 
@@ -71,7 +71,7 @@ def make_cover_bg():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "cover_bg.png")
     W, H = 2480, 3508
     im = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(im)
-    dark, orange = (0x00, 0x00, 0x00), (0xEA, 0x55, 0x3B)
+    dark, orange = (0x0F, 0x22, 0x40), (0x4A, 0x6A, 0x93)
     d.rectangle([0, 0, W, 118], fill=dark); d.rectangle([0, 118, W, 132], fill=orange)
     d.rectangle([0, H - 170, W, H - 156], fill=orange); d.rectangle([0, H - 156, W, H], fill=dark)
     try:
@@ -142,13 +142,48 @@ class Builder:
                     D.add_bookmark(p, anchor)
                     self.figures.append((f"Figure {self.fn}: {b[2]}", anchor))
                     source(doc, b[3] if len(b) > 3 else "Source: Author's own photograph.", center=True)
+            elif kind == "ad":
+                self.ad(*b[1:])
             elif kind == "box":
-                fill, col = (D.HEX_PALE_GREEN, D.GREEN) if b[1].startswith("Note") else (D.HEX_PALE_ACC, D.ACCENT)
+                fill, col = ("F3F4F6", D.STEEL) if b[1].startswith("Note") else (D.HEX_PALE_ACC, D.ACCENT)
                 D.box(doc, b[1], b[2], REFS, fill=fill, title_color=col)
             elif kind == "swot":
                 self.swot(b[1])
             else:
                 raise ValueError(kind)
+
+    def ad(self, fname, cap, src, rows):
+        """Advertisement analysis panel: poster on the left, structured analysis on the right."""
+        doc = self.doc
+        path = os.path.join(PHOTOS, fname)
+        if not os.path.exists(path):
+            return
+        self.fn += 1
+        anchor = f"fig_{self.fn}"
+        p = caption(doc, "Figure", self.fn, cap)
+        D.add_bookmark(p, anchor)
+        self.figures.append((f"Figure {self.fn}: {cap}", anchor))
+        from PIL import Image
+        w, h = Image.open(path).size
+        img_w = 6.0 if h > w else 7.4
+        t = doc.add_table(rows=1, cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER
+        D.table_borders(t, inside=False, outer=False)
+        a, c = t.rows[0].cells
+        D.cell_margins(a, 0, 0, 0, 160); D.cell_margins(c, 140, 140, 200, 160)
+        D.shade(c, D.HEX_PALE)
+        q = a.paragraphs[0]; q.paragraph_format.space_after = Pt(0)
+        q.add_run().add_picture(path, width=Cm(img_w))
+        q = c.paragraphs[0]
+        r = q.add_run("ADVERTISEMENT ANALYSIS"); r.bold = True; r.font.size = Pt(8.5); r.font.color.rgb = D.STEEL
+        q.paragraph_format.space_after = Pt(4)
+        for lab, txt in rows:
+            q = c.add_paragraph(); q.paragraph_format.space_after = Pt(1)
+            r = q.add_run(lab); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = D.DARK
+            q = c.add_paragraph(); q.paragraph_format.space_after = Pt(5); q.paragraph_format.line_spacing = 1.1
+            D.rich(q, txt, REFS, size=10)
+        D.cant_split(t.rows[0])
+        D.fix_widths(t, [img_w + 0.3, 16.4 - img_w - 0.3])
+        source(doc, src)
 
     def swot(self, data):
         doc = self.doc
@@ -161,7 +196,7 @@ class Builder:
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
         fills = {"Strengths": ("005147", "E6F0EE"), "Weaknesses": ("BA2B2B", "F8E6E6"),
-                 "Opportunities": ("EA553B", "FDF0ED"), "Threats": ("000000", "EFEFEF")}
+                 "Opportunities": ("1F3A5F", "EEF2F8"), "Threats": ("4D4D4D", "F1F1F1")}
         for idx, key in enumerate(["Strengths", "Weaknesses", "Opportunities", "Threats"]):
             c = t.rows[idx // 2].cells[idx % 2]
             c.width = Cm(8.2)
@@ -184,7 +219,7 @@ class Builder:
         if num in self.breaks:
             D.page_break(doc)
         p = D.para(doc, "", before=18, after=0, keep=True)
-        r = p.add_run(f"SECTION {num:02d}"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.ACCENT
+        r = p.add_run(f"SECTION {num:02d}"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.STEEL
         anchor = f"sec_{num}"
         h = doc.add_paragraph(style="Heading 1"); h.add_run(title)
         h.paragraph_format.space_before = Pt(0)
@@ -199,7 +234,7 @@ class Builder:
         D.table_borders(t, color="FFFFFF", size=6)
         for i, (lab, txt) in enumerate((("BRIEF REQUIREMENT", brief), ("CONCEPTS APPLIED", concepts))):
             a, b = t.rows[i].cells
-            D.shade(a, D.HEX_GREEN); D.shade(b, D.HEX_PALE)
+            D.shade(a, D.HEX_INK); D.shade(b, D.HEX_PALE)
             D.cell_margins(a, 70, 70, 110, 110); D.cell_margins(b, 70, 70, 110, 110)
             D.cell_text(a, lab, bold=True, size=7.5, color=RGBColor(255, 255, 255))
             D.cell_text(b, txt, size=9)
@@ -230,7 +265,7 @@ class Builder:
         D.set_page_number_format(sec, "decimal", 1)
         D.set_header_footer(sec, HEADER)
         p = D.para(doc, "", after=0, keep=True)
-        r = p.add_run("INTRODUCTION"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.ACCENT
+        r = p.add_run("INTRODUCTION"); r.bold = True; r.font.size = Pt(9); r.font.color.rgb = D.STEEL
         h = doc.add_paragraph(style="Heading 1"); h.add_run("Introduction and Research Approach"); D.add_bookmark(h, "intro")
         h.paragraph_format.space_before = Pt(0)
         self.toc.append(("Introduction and Research Approach", "intro", 0))
@@ -299,11 +334,11 @@ class Builder:
             el = D.OxmlElement(f"w:{e}"); el.set(D.qn("w:val"), val); el.set(D.qn("w:sz"), "4"); el.set(D.qn("w:color"), "D9D9D9"); b.append(el)
         tblPr.append(b)
         for c, (lab, name, l2, l3) in zip(t.rows[0].cells, (
-                ("SUBMITTED BY", "Samarth Kamat", "Roll No. B2026098", "PGDM \u2014 Big Data Analytics"),
+                ("SUBMITTED BY", "Shraddha Revan Shete", "Roll No. B2026102", "PGDM \u2014 Big Data Analytics"),
                 ("SUBMITTED TO", "Prof. Shantanu Prasad", "Faculty, Marketing Management", "Goa Institute of Management"))):
             D.cell_margins(c, 70, 70, 100, 100)
             q = c.paragraphs[0]; q.alignment = WD_ALIGN_PARAGRAPH.CENTER; q.paragraph_format.space_after = Pt(3)
-            r = q.add_run(lab); r.bold = True; r.font.size = Pt(7.5); r.font.color.rgb = D.ACCENT
+            r = q.add_run(lab); r.bold = True; r.font.size = Pt(7.5); r.font.color.rgb = D.STEEL
             for txt, sz, bold in ((name, 12, True), (l2, 9, False), (l3, 9, False)):
                 q = c.add_paragraph(); q.alignment = WD_ALIGN_PARAGRAPH.CENTER; q.paragraph_format.space_after = Pt(1)
                 r = q.add_run(txt); r.bold = bold; r.font.size = Pt(sz); r.font.color.rgb = D.DARK if bold else D.INK
@@ -315,19 +350,23 @@ class Builder:
     def front_matter(self):
         doc = self.doc
         h = doc.add_paragraph(style="Heading 1"); h.add_run("Declaration")
-        D.para(doc, "I, **Samarth Kamat**, Roll No. **B2026098**, a student of PGDM \u2014 Big Data Analytics (Term II, 2026\u201327) at Goa Institute of Management, declare that this report, *A Marketing Management Analysis of Nike Running Footwear in the Indian Sports Footwear Market*, is my own work, prepared for the Marketing Management course taught by Prof. Shantanu Prasad. It has not been submitted for any other course or programme.".replace("*", ""), align="j")
+        D.para(doc, "I, **Shraddha Revan Shete**, Roll No. **B2026102**, a student of PGDM \u2014 Big Data Analytics (Term II, 2026\u201327) at Goa Institute of Management, declare that this report, *A Marketing Management Analysis of Nike Running Footwear in the Indian Sports Footwear Market*, is my own work, prepared for the Marketing Management course taught by Prof. Shantanu Prasad. It has not been submitted for any other course or programme.".replace("*", ""), align="j")
         D.para(doc, "All secondary sources (tables, figures, data and campaign material) are acknowledged where they are used and listed in the References. The qualitative interviews reported in this document were conducted by me with the informed consent of the respondents, whose identities are anonymised.", align="j")
         D.para(doc, "", after=14)
         t = doc.add_table(rows=5, cols=2)
         D.table_borders(t, inside=False, outer=False)
-        for i, (k, v) in enumerate((("Signature:", ""), ("Name:", "Samarth Kamat"), ("Roll No.:", "B2026098"),
+        for i, (k, v) in enumerate((("Signature:", ""), ("Name:", "Shraddha Revan Shete"), ("Roll No.:", "B2026102"),
                                     ("Date:", "29 November 2026"), ("Place:", "Sanquelim, Goa"))):
-            D.cell_text(t.rows[i].cells[0], k, bold=True, size=10, color=D.DARK)
-            D.cell_text(t.rows[i].cells[1], v, size=10)
+            D.cell_text(t.rows[i].cells[0], k, bold=True, size=11, color=D.DARK)
+            D.cell_text(t.rows[i].cells[1], v, size=11)
             for c in t.rows[i].cells:
                 D.cell_margins(c, 60, 60, 60, 60)
+            t.rows[i].cells[0].vertical_alignment = 3 if i == 0 else 0
+        sig = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "signature.png")
+        sp = t.rows[0].cells[1].paragraphs[0]
+        sp.add_run().add_picture(sig, width=Cm(4.2))
         D.fix_widths(t, [3.0, 8.0])
-        D._border(t.rows[0].cells[1].paragraphs[0], "bottom", "999999", "4", "1")
+        D._border(sp, "bottom", "999999", "4", "1")
         h = doc.add_paragraph(style="Heading 1"); h.add_run("Acknowledgement"); h.paragraph_format.space_before = Pt(30)
         D.para(doc, "I thank Prof. Shantanu Prasad for his guidance in the Marketing Management course, the respondents who gave their time for the interviews, and the store staff who allowed observation of their running-shoe displays.", align="j")
         D.page_break(doc)
@@ -335,12 +374,12 @@ class Builder:
         t = doc.add_table(rows=1, cols=4); t.alignment = WD_TABLE_ALIGNMENT.CENTER
         D.table_borders(t, color="FFFFFF", size=12)
         for i, (big, small) in enumerate(A.EXEC_FIGURES):
-            c = t.rows[0].cells[i]; c.width = Cm(4.1); D.shade(c, D.HEX_GREEN); D.cell_margins(c, 140, 140, 120, 120)
+            c = t.rows[0].cells[i]; c.width = Cm(4.1); D.shade(c, D.HEX_INK); D.cell_margins(c, 140, 140, 120, 120)
             q = c.paragraphs[0]
             r = q.add_run(big); r.bold = True; r.font.size = Pt(17); r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
             q = c.add_paragraph()
             plain = re.sub(r"\[\[([^\]]+)\]\]", lambda m: "(" + "; ".join(REFS[k.strip()][0] for k in m.group(1).split(";")) + ")", small)
-            r = q.add_run(plain); r.font.size = Pt(7.5); r.font.color.rgb = RGBColor(0xCF, 0xE3, 0xDF)
+            r = q.add_run(plain); r.font.size = Pt(7.5); r.font.color.rgb = RGBColor(0xC9, 0xD6, 0xE8)
         D.fix_widths(t, [4.1] * 4)
         D.para(doc, "", after=4)
         for t_ in A.EXEC_SUMMARY:

@@ -10,8 +10,8 @@ from refs import REFS, ordered_keys
 import viva_data as V
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HF = PatternFill("solid", fgColor="1A1A1A"); HFont = Font(bold=True, color="FFFFFF", name="Calibri")
-INP = PatternFill("solid", fgColor="FFF4CC"); THIN = Side(style="thin", color="D0D0D0")
+HF = PatternFill("solid", fgColor="1F3A5F"); HFont = Font(bold=True, color="FFFFFF", name="Calibri")
+INP = PatternFill("solid", fgColor="FFF6D6"); THIN = Side(style="thin", color="D0D0D0")
 B = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 wb = Workbook()
 
@@ -19,7 +19,7 @@ wb = Workbook()
 def sheet(name, title, note, headers, rows, widths, first=False):
     ws = wb.active if first else wb.create_sheet(name)
     ws.title = name
-    ws["A1"] = title; ws["A1"].font = Font(bold=True, size=14, color="E4572E")
+    ws["A1"] = title; ws["A1"].font = Font(bold=True, size=14, color="1F3A5F")
     ws["A2"] = note; ws["A2"].font = Font(italic=True, color="6B6B6B")
     for i, h in enumerate(headers, 1):
         c = ws.cell(row=4, column=i, value=h); c.fill = HF; c.font = HFont; c.alignment = Alignment(wrap_text=True, vertical="center"); c.border = B
@@ -94,7 +94,7 @@ sheet("India_Revenue", "India revenue of major sportswear players", "All categor
 
 # Perceptual map
 ws = wb.create_sheet("Perceptual_Map")
-ws["A1"] = "Perceptual map from respondent ratings"; ws["A1"].font = Font(bold=True, size=14, color="E4572E")
+ws["A1"] = "Perceptual map from respondent ratings"; ws["A1"].font = Font(bold=True, size=14, color="1F3A5F")
 ws["A2"] = "Enter each respondent's 1-10 ratings (yellow). Averages and the chart update automatically. Until ratings exist, the 'Provisional' column is used in the report."
 ws["A2"].font = Font(italic=True, color="6B6B6B")
 brands = V.RATING_BRANDS
